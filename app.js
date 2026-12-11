@@ -38,7 +38,7 @@ function hideStatus() {
 // ----- load everything from the repo -----
 async function loadRepo() {
   const paths = await GH.listTree();
-  const sessFiles = paths.map(p => SESS_RE.exec(p)).filter(Boolean).map(m => ({ date: m[1], path: p }));
+  const sessFiles = paths.map(p => { const m = SESS_RE.exec(p); return m && { date: m[1], path: p }; }).filter(Boolean);
   const want = [P_BODY, P_EDU, P_TRAINING, P_COURSE, P_TICKS, ...sessFiles.map(f => f.path)];
   const got = await Promise.all(want.map(p => GH.getFile(p)));
   const byPath = {};
@@ -418,5 +418,5 @@ if (!GH.hasToken()) {
 } else {
   status("Loading…", "warn");
   loadRepo().then(() => { hideStatus(); renderAll(); })
-    .catch(e => status(e.message, "err"));
+    .catch(e => { console.error("APP ERROR:", e); status(e.message, "err"); });
 }
