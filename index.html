@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Goals Tracker</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pwa.css">
+</head>
+<body>
+<header>
+  <h1>🎯 Goals</h1>
+  <div id="timer-bar" class="hidden"><span></span></div>
+  <div class="hdr-actions">
+    <span id="status" class="status hidden"></span>
+    <button id="btn-refresh" class="icon-btn" title="Reload data from GitHub">↻</button>
+    <button id="btn-settings" class="icon-btn" title="Settings">⚙️</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="study">Study</button>
+  <button data-tab="course">Course</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab active">
+    <div class="cards">
+      <div class="card"><div class="big" id="d-streak">0</div><div class="lbl">Day streak 🔥</div></div>
+    </div>
+    <h2>This week's study</h2>
+    <div id="weekly-bars"></div>
+    <h2>Study activity</h2>
+    <div id="heatmap"></div>
+    <h2>Deadlines</h2>
+    <div id="deadlines"></div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="tab-study" class="tab">
+    <h2>Study timer</h2>
+    <div class="row">
+      <select id="timer-subject"></select>
+    </div>
+    <div id="timer-display">00:00:00</div>
+    <div class="row center">
+      <button id="timer-start" class="primary big-btn">Start</button>
+      <button id="timer-stop" class="danger big-btn hidden">Stop &amp; save</button>
+    </div>
+    <h2>Recent sessions</h2>
+    <ul id="sessions-list" class="list"></ul>
+  </section>
+
+  <!-- COURSE -->
+  <section id="tab-course" class="tab">
+    <div class="cards">
+      <div class="card"><div class="donut-wrap" id="c-donut"></div><div class="lbl">Course done</div></div>
+      <div class="card"><div class="big" id="c-tasks">0/0</div><div class="lbl">Tasks ticked</div></div>
+      <div class="card"><div class="big" id="c-week">-</div><div class="lbl">Current week</div></div>
+      <div class="card"><div class="big" id="c-streak">0</div><div class="lbl">Course streak</div></div>
+    </div>
+    <h2>This week's course hours</h2>
+    <div id="c-hours"></div>
+    <div class="row center">
+      <button class="primary" data-log="30">+30 min</button>
+      <button class="primary" data-log="60">+1 h</button>
+      <button class="primary" data-log="120">+2 h</button>
+    </div>
+    <h2>Course hours — last 8 weeks</h2>
+    <div id="c-spark"></div>
+    <h2>Plan progress</h2>
+    <div id="course-phases"></div>
+    <p class="muted">Plan is synced from ds-course (read-only) by the PC sync script. Ticks are saved to course_state.json in the private GitHub repo — every device shares them.</p>
+  </section>
+</main>
+
+<!-- SETTINGS OVERLAY -->
+<div id="overlay" class="hidden">
+  <div class="overlay-card">
+    <div class="overlay-head">
+      <h1>Settings</h1>
+      <button id="overlay-close" class="icon-btn" title="Close">✕</button>
+    </div>
+    <h2>GitHub access</h2>
+    <p class="muted">Paste a fine-grained personal access token with <b>Contents: Read and write</b> permission on the repo <b>critology/goals-data</b> only. It is stored on this device (localStorage) and never appears in the public app code.</p>
+    <div class="row">
+      <input type="password" id="pat-input" placeholder="github_pat_… or ghp_…" autocomplete="off">
+      <button id="pat-save" class="primary">Save</button>
+    </div>
+    <div class="row">
+      <button id="pat-test" class="danger">Test connection</button>
+      <button id="pat-clear">Remove token</button>
+    </div>
+    <h2>Subjects</h2>
+    <ul id="subjects-list" class="list"></ul>
+    <form id="subj-form" class="row">
+      <input type="text" id="subj-input" placeholder="New subject…">
+      <button type="submit" class="primary">Add</button>
+    </form>
+  </div>
+</div>
+
+<script src="chart.js"></script>
+<script src="parser.js"></script>
+<script src="gh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

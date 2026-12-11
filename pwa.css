@@ -1,0 +1,42 @@
+/* ===== PWA extras: header actions, status pill, settings overlay, iOS safe areas ===== */
+body { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+header { padding-top: env(safe-area-inset-top); }
+nav#tabs { padding-top: 8px; }
+
+.hdr-actions { display: flex; align-items: center; gap: 8px; }
+.status {
+  font-size: .8rem; padding: 4px 10px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--border); color: var(--muted);
+  max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.status.ok { color: var(--green); border-color: rgba(143, 191, 160, .4); }
+.status.err { color: var(--red); border-color: rgba(207, 148, 148, .4); }
+.status.warn { color: var(--accent); border-color: rgba(147, 165, 214, .4); }
+
+.icon-btn {
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 6px 10px; font-size: 1rem; cursor: pointer;
+  transition: border-color .15s;
+}
+.icon-btn:hover { border-color: rgba(147, 165, 214, .4); }
+
+/* settings overlay */
+#overlay {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(10, 11, 16, .72);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
+  overflow-y: auto;
+}
+.overlay-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px; width: 100%; max-width: 560px;
+}
+.overlay-head { display: flex; align-items: center; justify-content: space-between; }
+.overlay-card h2 { margin-top: 18px; }
+.overlay-card p.muted { font-size: .85rem; line-height: 1.5; margin-top: 4px; }
+#pat-clear { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 12px; padding: 12px 18px; font-size: 1rem; cursor: pointer; }
+#pat-clear:hover { color: var(--red); border-color: rgba(207, 148, 148, .35); }
+
+/* dashboard single-card row looks better centered */
+#tab-dashboard .cards { grid-template-columns: 1fr; max-width: 260px; margin: 0 auto; }
