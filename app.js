@@ -164,6 +164,22 @@ function bindTabs() {
 function renderDashboard() {
   $("d-streak").textContent = STATE.streak;
 
+  // hero ring: fill = current streak / personal best; best = longest run of active days
+  const act = new Set([...STATE.body.weights.map(w => w.date), ...STATE.sessions.map(s => s.date)]);
+  let best = 0, run = 0, prev = null;
+  for (const d of [...act].sort()) {
+    run = (prev && Parser.isoDate(Parser.addDays(Parser.parseISO(prev), 1)) === d) ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  $("d-best").textContent = "Best: " + best + (best === 1 ? " day" : " days");
+  const RC = 2 * Math.PI * 45;
+  const rp = best > 0 ? Math.min(1, STATE.streak / best) : 0;
+  $("ring-fill").setAttribute("stroke-dasharray", (RC * rp).toFixed(1) + " " + RC.toFixed(1));
+  const pill = $("d-streak-pill");
+  pill.textContent = STATE.streak > 0 ? "Keep it going 🔥" : "Log today to start";
+  pill.classList.toggle("idle", STATE.streak === 0);
+
   const bars = $("weekly-bars");
   if (!STATE.subjects.length) bars.innerHTML = '<div class="empty">No subjects yet</div>';
   else bars.innerHTML = STATE.subjects.map(s => {
@@ -171,7 +187,7 @@ function renderDashboard() {
     const t = s.weekly_target_hours || 1;
     const pct = Math.min(100, Math.round(h / t * 100));
     return `<div class="bar-row"><div class="bar-lbl">${esc(s.name)}</div>` +
-      `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>` +
+      `<div class="bar-track"><div class="bar-fill${pct < 60 ? " warn" : ""}" style="width:${pct}%"></div></div>` +
       `<div class="bar-val">${h} / ${t} h</div></div>`;
   }).join("");
 
@@ -302,7 +318,7 @@ function renderCourse() {
     const isNow = g.week != null && g.week === c.current_week;
     const label = (g.week != null && !/^week/i.test(g.title)) ? "Week " + g.week + " — " + g.title : g.title;
     return `<div class="card" style="text-align:left;padding:14px;margin-bottom:10px;` +
-      (isNow ? "border-color:rgba(147,165,214,.45);" : "") + `">` +
+      (isNow ? "border-color:rgba(143,163,255,.45);" : "") + `">` +
       `<h3 style="font-size:1rem;font-weight:650;">${esc(label)}` +
       (isNow ? ' <span class="badge">NOW</span>' : "") +
       ` <span class="muted" style="font-weight:400;">${gdone}/${g.tasks.length}</span></h3>` +
@@ -404,8 +420,24 @@ function renderAll() {
   renderSettings();
 }
 
+// ===== Theme (Deep Focus default, Paper Light via header toggle) =====
+function applyTheme(light) {
+  document.documentElement.classList.toggle("theme-light", light);
+  $("btn-theme").textContent = light ? "☾" : "☀︎";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = light ? "#f7f4ee" : "#0d0f14";
+  try { localStorage.setItem("goalsTheme", light ? "light" : "dark"); } catch (e) {}
+}
+function bindTheme() {
+  let light = false;
+  try { light = localStorage.getItem("goalsTheme") === "light"; } catch (e) {}
+  applyTheme(light);
+  $("btn-theme").addEventListener("click", () => applyTheme(!document.documentElement.classList.contains("theme-light")));
+}
+
 // ===== Init =====
 try { TIMER = JSON.parse(localStorage.getItem("timer")); } catch (e) { TIMER = null; }
+bindTheme();
 bindTabs();
 bindTimer();
 bindLogButtons();

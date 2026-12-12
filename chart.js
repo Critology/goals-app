@@ -37,12 +37,12 @@ const Chart = (() => {
     // gridlines: 4 horizontal
     for (let g = 0; g <= 3; g++) {
       const v = lo + (hi - lo) * g / 3, y = Y(v);
-      s += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2b2e3c"/>`;
+      s += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:var(--track)"/>`;
       s += `<text x="${padL - 4}" y="${y + 4}" fill="#8b91ad" font-size="10" text-anchor="end">${v.toFixed(1)}</text>`;
     }
     if (target != null) {
       const y = Y(target);
-      s += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#8fbfa0" stroke-dasharray="5 4"/>`;
+      s += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:var(--green)" stroke-dasharray="5 4"/>`;
     }
     // raw weigh-in dots (context under the MA line)
     if (opts.movingAvg && points.length > 1) {
@@ -54,8 +54,8 @@ const Chart = (() => {
     }
     // main line + dots
     const d = ys.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
-    s += `<path d="${d}" fill="none" stroke="#93a5d6" stroke-width="2.5"/>`;
-    ys.forEach((v, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="#93a5d6"/>`; });
+    s += `<path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/>`;
+    ys.forEach((v, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" style="fill:var(--accent)"/>`; });
     // x labels: first + last date (MM-DD)
     const fmt = t => t.slice(5);
     s += `<text x="${padL}" y="${H - 6}" fill="#8b91ad" font-size="10">${fmt(xs[0])}</text>`;
@@ -65,7 +65,7 @@ const Chart = (() => {
     if (opts.movingAvg) {
       s += `<circle cx="${padL + 46}" cy="${H - 9}" r="2.5" fill="#8b91ad"/>`;
       s += `<text x="${padL + 53}" y="${H - 6}" fill="#8b91ad" font-size="10">weigh-ins</text>`;
-      s += `<line x1="${padL + 112}" y1="${H - 9}" x2="${padL + 128}" y2="${H - 9}" stroke="#93a5d6" stroke-width="2.5"/>`;
+      s += `<line x1="${padL + 112}" y1="${H - 9}" x2="${padL + 128}" y2="${H - 9}" style="stroke:var(--accent)" stroke-width="2.5"/>`;
       s += `<text x="${padL + 132}" y="${H - 6}" fill="#8b91ad" font-size="10">${opts.win || 7}-day avg</text>`;
     }
     s += `</svg>`;
@@ -78,8 +78,8 @@ const Chart = (() => {
     const r = (size - 12) / 2, c = 2 * Math.PI * r;
     const p = Math.max(0, Math.min(100, pct || 0));
     let s = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`;
-    s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#2b2e3c" stroke-width="8"/>`;
-    s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color || "#8fbfa0"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>`;
+    s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="8"/>`;
+    s += `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:${color || "var(--accent)"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>`;
     s += `<text x="${size/2}" y="${size/2 + 1}" fill="#e8eaf2" font-size="${size/4}" font-weight="700" text-anchor="middle" dominant-baseline="central">${Math.round(p)}%</text>`;
     s += `</svg>`;
     return s;
@@ -97,7 +97,7 @@ const Chart = (() => {
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">`;
     if (opts.target) {
       const y = padT + (1 - opts.target / maxV) * (H - padT - padB);
-      s += `<line x1="4" y1="${y.toFixed(1)}" x2="${W - 4}" y2="${y.toFixed(1)}" stroke="#8fbfa0" stroke-dasharray="5 4" stroke-width="1"/>`;
+      s += `<line x1="4" y1="${y.toFixed(1)}" x2="${W - 4}" y2="${y.toFixed(1)}" style="stroke:var(--green)" stroke-dasharray="5 4" stroke-width="1"/>`;
       s += `<text x="${W - 4}" y="${(y - 4).toFixed(1)}" fill="#8fbfa0" font-size="9" text-anchor="end">${opts.target}h target</text>`;
     }
     values.forEach((v, i) => {
@@ -105,7 +105,7 @@ const Chart = (() => {
       const x = 4 + i * bw + 2;
       const y = H - padB - h;
       const cur = i === n - 1;
-      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${cur ? "#93a5d6" : "#3c4157"}"><title>${labels[i]}: ${v.toFixed(1)} h</title></rect>`;
+      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" style="fill:${cur ? "var(--accent)" : "var(--track)"}"><title>${labels[i]}: ${v.toFixed(1)} h</title></rect>`;
       if (v > 0)
         s += `<text x="${(x + (bw - 4) / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" fill="#8b91ad" font-size="9" text-anchor="middle">${v.toFixed(1)}</text>`;
     });
@@ -137,9 +137,9 @@ const Chart = (() => {
         const key = iso(day);
         const mins = data[key] || 0;
         const future = day > today;
-        const fill = future ? "#1a1c26" : mins === 0 ? "#262939" : mins <= 30 ? "#3a5a48" : mins <= 90 ? "#5d8f70" : "#8fbfa0";
+        const fill = future ? "var(--hm-future)" : mins === 0 ? "var(--hm-zero)" : mins <= 30 ? "var(--hm-1)" : mins <= 90 ? "var(--hm-2)" : "var(--hm-3)";
         const x = 2 + w * (cell + gap), y = 16 + d * (cell + gap);
-        s += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${fill}">`;
+        s += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" style="fill:${fill}">`;
         if (!future && mins > 0) s += `<title>${key} - ${mins} min</title>`;
         s += `</rect>`;
       }
