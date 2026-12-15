@@ -1,0 +1,26 @@
+.project-list {min-width:0}
+.project-pick {padding:17px 0;border:none;border-bottom:1px solid var(--border);text-align:left;display:grid;grid-template-columns:1fr auto;gap:9px;width:100%;background:none;color:var(--text);font-size:16px;cursor:pointer}
+.project-pick small {color:var(--muted)}
+.project-pick[aria-pressed=true],.project-pick:hover,.project-top a {color:var(--accent)}
+.project-pick progress {grid-column:1/-1;width:100%;height:4px;appearance:none;border:0;background:var(--track)}
+.project-pick progress::-webkit-progress-bar {background:var(--track)}
+.project-pick progress::-webkit-progress-value {background:var(--green)}
+.project-pick progress::-moz-progress-bar {background:var(--green)}
+.project-top,.project-detail h3 {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.project-top {margin:8px 0}
+.project-detail {min-width:0}
+.project-detail h3 {font-size:28px;letter-spacing:-.03em;margin:8px 0}
+.project-percent {color:var(--green);font-weight:550}
+.project-next {font-size:17px;margin:12px 0 22px}
+.project-form fieldset {border:0;padding:0;min-width:0;margin:0 0 20px}
+.project-form legend {font-size:18px;font-weight:650;padding:0 0 8px}
+.criterion {padding:11px 0;display:flex;align-items:flex-start;gap:12px;border-top:1px solid var(--border);cursor:pointer}
+.criterion input {margin-top:2px;flex:none;width:18px;height:18px;accent-color:var(--green)}
+.criterion input:checked+span {color:var(--muted)}
+.project-form input[type=url],.project-form textarea {display:block;width:100%;padding:10px;font-size:16px;background:var(--card);border-radius:5px;border:1px solid var(--border);color:var(--text);margin:6px 0 16px}
+.project-form .fine {color:var(--green);margin-bottom:10px}
+@media(max-width:720px){
+  .project-detail {margin-top:24px}
+  .project-pick {padding:11px 0}
+  #progress-tools #report-period {margin:0 0 8px auto}
+}

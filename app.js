@@ -39,7 +39,7 @@ function hideStatus() {
 async function loadRepo() {
   const paths = await GH.listTree();
   const sessFiles = paths.map(p => { const m = SESS_RE.exec(p); return m && { date: m[1], path: p }; }).filter(Boolean);
-  const want = [P_BODY, P_EDU, P_TRAINING, P_COURSE, P_TICKS, ...sessFiles.map(f => f.path)];
+  const want = [P_BODY, P_EDU, P_TRAINING, P_COURSE, P_TICKS, Today.path, Review.path, ...sessFiles.map(f => f.path)];
   const got = await Promise.all(want.map(p => GH.getFile(p)));
   const byPath = {};
   want.forEach((p, i) => { if (got[i]) byPath[p] = got[i].text; });
@@ -54,6 +54,8 @@ async function loadRepo() {
     sessions: sessFiles.map(f => ({ date: f.date, text: byPath[f.path] || "" })),
   };
   STATE = Parser.buildState(texts, TICKS);
+  Review.load(got[want.indexOf(Review.path)]);
+  Today.load(got[want.indexOf(Today.path)]);
   if (HIDE_NON_DS) STATE.subjects = STATE.subjects.filter(s => isDs(s.name));
 }
 
@@ -66,7 +68,7 @@ async function withBusy(fn) {
     await fn();
     await loadRepo();
     status("Saved ✓", "ok");
-    setTimeout(hideStatus, 2000);
+    setTimeout(() => { if ($("status").classList.contains("ok")) hideStatus(); }, 2000);
     renderAll();
   } catch (e) {
     status(e.message, "err");
@@ -98,7 +100,7 @@ async function addSession(s, message) {
   const cur = await GH.getFile(path);
   let text = cur ? cur.text : Parser.sessionHeader(s.date);
   if (text && !text.endsWith("\n")) text += "\n";
-  await GH.putFile(path, text + Parser.sessionRow(s), message);
+  await GH.putFile(path, text + Parser.sessionRow(s), message, cur);
 }
 
 async function deleteSession(gi) {
@@ -156,16 +158,17 @@ function bindTabs() {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       btn.classList.add("active");
       $("tab-" + btn.dataset.tab).classList.add("active");
+      window.scrollTo(0,0);
     });
   });
 }
 
 // ===== Dashboard =====
 function renderDashboard() {
-  $("d-streak").textContent = STATE.streak;
-
-  // hero ring: fill = current streak / personal best; best = longest run of active days
-  const act = new Set([...STATE.body.weights.map(w => w.date), ...STATE.sessions.map(s => s.date)]);
+  const course = STATE.course;
+  $("issue").textContent = course.current_week ? "Week " + String(course.current_week).padStart(2, "0") + " / 20" : "Study plan";
+  $("d-streak").textContent = course.streak + (course.streak === 1 ? " day" : " days");
+  const act = new Set(STATE.sessions.filter(s => isDs(s.subject)).map(s => s.date));
   let best = 0, run = 0, prev = null;
   for (const d of [...act].sort()) {
     run = (prev && Parser.isoDate(Parser.addDays(Parser.parseISO(prev), 1)) === d) ? run + 1 : 1;
@@ -173,27 +176,21 @@ function renderDashboard() {
     prev = d;
   }
   $("d-best").textContent = "Best: " + best + (best === 1 ? " day" : " days");
-  const RC = 2 * Math.PI * 45;
-  const rp = best > 0 ? Math.min(1, STATE.streak / best) : 0;
-  $("ring-fill").setAttribute("stroke-dasharray", (RC * rp).toFixed(1) + " " + RC.toFixed(1));
-  const pill = $("d-streak-pill");
-  pill.textContent = STATE.streak > 0 ? "Keep it going 🔥" : "Log today to start";
-  pill.classList.toggle("idle", STATE.streak === 0);
-
   const bars = $("weekly-bars");
   if (!STATE.subjects.length) bars.innerHTML = '<div class="empty">No subjects yet</div>';
   else bars.innerHTML = STATE.subjects.map(s => {
     const h = STATE.weekly_hours[s.name] || 0;
     const t = s.weekly_target_hours || 1;
     const pct = Math.min(100, Math.round(h / t * 100));
-    return `<div class="bar-row"><div class="bar-lbl">${esc(s.name)}</div>` +
+    return `<div class="bar-row" aria-label="${esc(s.name)}"><strong class="metric">${h} h</strong> <span>of ${t} h</span>` +
       `<div class="bar-track"><div class="bar-fill${pct < 60 ? " warn" : ""}" style="width:${pct}%"></div></div>` +
-      `<div class="bar-val">${h} / ${t} h</div></div>`;
+      `</div>`;
   }).join("");
 
   Chart.heatmap($("heatmap"), STATE.study_by_day || {}, 12);
 
   const dl = STATE.subjects.filter(s => s.deadline);
+  $("due").hidden = !dl.length;
   $("deadlines").innerHTML = dl.length ? dl.map(s => {
     const days = Math.ceil((new Date(s.deadline) - new Date(STATE.today)) / 864e5);
     return `<div class="dl-row"><span>${esc(s.name)}</span><span class="${days < 14 ? "warn" : ""}">${days >= 0 ? days + " days left" : Math.abs(days) + " days overdue"}</span></div>`;
@@ -224,47 +221,82 @@ function fillSubjectSelect() {
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 }
 
+function startTimer(task) {
+  if (TIMER || !STATE) return;
+  TIMER = {
+    subject: task ? DS_SUBJECT : $("timer-subject").value || DS_SUBJECT,
+    startedAt: Date.now(), pausedMs:0, taskId:task?.id,
+    title:task?.title, skill:task?.skill||"", kind:task?.kind||"", planned:task?.minutes, note:""
+  };
+  $("timer-message").textContent = "";
+  $("timer-skill").value = TIMER.skill;
+  $("timer-kind").value = TIMER.kind;
+  $("timer-note").value = "";
+  saveTimer(); renderTimer(); Today.render();
+}
+
+function elapsed(t, now) {
+  return Math.max(0, (t.pausedAt || now) - t.startedAt - (t.pausedMs || 0));
+}
+
 function renderTimer() {
   const bar = $("timer-bar");
+  const duration = fmtDur(TIMER ? elapsed(TIMER,Date.now()) : 0);
+  bar.classList.toggle("hidden",!TIMER);
+  $("timer-display").textContent = duration;
+  $("timer-start").classList.toggle("hidden",!!TIMER);
+  $("timer-stop").classList.toggle("hidden",!TIMER);
+  $("timer-pause").hidden = $("timer-note").hidden = !TIMER;
+  $("timer-subject").disabled = !!TIMER;
+  $("session-tags").hidden = !TIMER;
+  $("focus-title").textContent = TIMER?.title ? TIMER.title + " · " + TIMER.planned + " min planned" : "";
   if (TIMER) {
-    bar.classList.remove("hidden");
-    bar.querySelector("span").textContent = TIMER.subject + " · " + fmtDur(Date.now() - TIMER.startedAt);
-    $("timer-display").textContent = fmtDur(Date.now() - TIMER.startedAt);
-    $("timer-start").classList.add("hidden");
-    $("timer-stop").classList.remove("hidden");
-    if (!tickHandle) tickHandle = setInterval(renderTimer, 1000);
+    bar.querySelector("span").textContent = (TIMER.pausedAt ? "Paused" : TIMER.title || TIMER.subject) + " · " + duration;
+    $("timer-pause").textContent = TIMER.pausedAt ? "Resume" : "Pause";
+    if (!tickHandle) tickHandle = setInterval(renderTimer,1000);
   } else {
-    bar.classList.add("hidden");
-    $("timer-display").textContent = "00:00:00";
-    $("timer-start").classList.remove("hidden");
-    $("timer-stop").classList.add("hidden");
-    if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+    clearInterval(tickHandle); tickHandle = null;
   }
 }
 
 function bindTimer() {
-  $("timer-start").addEventListener("click", () => {
-    TIMER = { subject: $("timer-subject").value, startedAt: Date.now() };
+  $("timer-skill").value = TIMER?.skill||"";
+  $("timer-kind").value = TIMER?.kind||"";
+  $("timer-note").value = TIMER?.note || "";
+  $("timer-note").oninput = e => { if (TIMER) { TIMER.note = e.target.value; saveTimer(); } };
+  $("timer-start").onclick = () => startTimer();
+  $("timer-pause").onclick = () => {
+    if (!TIMER) return;
+    if (TIMER.pausedAt) {
+      TIMER.pausedMs = (TIMER.pausedMs || 0) + Date.now() - TIMER.pausedAt;
+      delete TIMER.pausedAt;
+    } else TIMER.pausedAt = Date.now();
     saveTimer(); renderTimer();
-  });
-
-  $("timer-stop").addEventListener("click", () => {
-    const t = TIMER; if (!t) return;
-    const start = new Date(t.startedAt);
-    const end = new Date();
-    const hhmm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    // if the session crossed midnight, log it under the start date
-    const day = end < start ? Parser.isoDate(start) : Parser.isoDate(end);
-    withBusy(() => addSession({
-      date: day, start: hhmm(start), end: hhmm(end),
-      subject: t.subject || "General",
-      minutes: Math.max(1, Math.round((end - start) / 1000 / 60)),
-      note: "",
-    }, "Log study session " + day));
-    TIMER = null; saveTimer(); renderTimer();
-  });
+  };
+  $("timer-stop").onclick = async () => {
+    const t = TIMER;
+    if (!t || BUSY) return;
+    t.pausedAt ||= Date.now();
+    saveTimer(); renderTimer();
+    const start = new Date(t.startedAt), end = new Date(t.pausedAt);
+    const hhmm = d => String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    const day = Parser.isoDate(start);
+    const minutes = Math.max(1,Math.round(elapsed(t,t.pausedAt)/60000));
+    const note = [progressMath.tag(t.skill,t.kind),t.title,t.note].filter(Boolean).join(" — ").replaceAll("|"," / ").replace(/[\r\n]+/g," ");
+    $("timer-stop").disabled = $("timer-pause").disabled = $("timer-note").disabled = true;
+    $("timer-message").textContent = "Saving session…";
+    try {
+      await withBusy(async () => {
+        await addSession({date:day,start:hhmm(start),end:hhmm(end),subject:t.subject || DS_SUBJECT,minutes,note},"Log study session " + day);
+        TIMER = null; saveTimer(); renderTimer(); Today.render();
+        $("timer-message").textContent = minutes + " min saved" + (t.title ? ". Mark the task done on your dashboard when you finish it." : ".");
+      });
+      if (TIMER) $("timer-message").textContent = "Session not saved. Your timer is paused. Try saving again.";
+    } finally {
+      $("timer-stop").disabled = $("timer-pause").disabled = $("timer-note").disabled = false;
+    }
+  };
 }
-
 function renderStudy() {
   fillSubjectSelect();
   const list = $("sessions-list");
@@ -272,7 +304,7 @@ function renderStudy() {
   const recent = STATE.sessions.map((s, i) => ({ ...s, _i: i }))
     .filter(s => !HIDE_NON_DS || isDs(s.subject)).slice(-15).reverse();
   list.innerHTML = recent.map(s =>
-    `<li class="sess-item"><span class="muted">${s.date}</span><span>${esc(s.subject)}</span>` +
+    `<li class="sess-item"><span class="muted">${s.date}</span><span class="session-label">${esc(s.subject)}<small>${esc(s.note)}</small></span>` +
     `<b>${s.minutes} min</b><button class="del" title="Delete session" data-del-sess="${s._i}">✕</button></li>`).join("") || '<div class="empty">No sessions yet — start the timer!</div>';
   list.querySelectorAll("[data-del-sess]").forEach(b => {
     b.addEventListener("click", () => {
@@ -318,7 +350,7 @@ function renderCourse() {
     const isNow = g.week != null && g.week === c.current_week;
     const label = (g.week != null && !/^week/i.test(g.title)) ? "Week " + g.week + " — " + g.title : g.title;
     return `<div class="card" style="text-align:left;padding:14px;margin-bottom:10px;` +
-      (isNow ? "border-color:rgba(143,163,255,.45);" : "") + `">` +
+      (isNow ? "border-color:var(--accent);" : "") + `">` +
       `<h3 style="font-size:1rem;font-weight:650;">${esc(label)}` +
       (isNow ? ' <span class="badge">NOW</span>' : "") +
       ` <span class="muted" style="font-weight:400;">${gdone}/${g.tasks.length}</span></h3>` +
@@ -399,6 +431,8 @@ function bindSettings() {
 
   $("pat-clear").addEventListener("click", () => {
     GH.clearToken();
+    Review.load(null,false);
+    if ($("tab-progress").classList.contains("active")) Progress.render();
     status("Token removed from this device", "warn");
   });
 
@@ -415,9 +449,11 @@ function bindSettings() {
 function renderAll() {
   if (!STATE) return;
   renderDashboard();
+  Today.render();
   renderStudy();
   renderCourse();
   renderSettings();
+  if ($("tab-progress").classList.contains("active")) Progress.render();
 }
 
 // ===== Theme (Deep Focus default, Paper Light via header toggle) =====
@@ -425,7 +461,7 @@ function applyTheme(light) {
   document.documentElement.classList.toggle("theme-light", light);
   $("btn-theme").textContent = light ? "☾" : "☀︎";
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = light ? "#f7f4ee" : "#0d0f14";
+  if (m) m.content = light ? "#f7f4ee" : "#101110";
   try { localStorage.setItem("goalsTheme", light ? "light" : "dark"); } catch (e) {}
 }
 function bindTheme() {
@@ -439,15 +475,21 @@ function bindTheme() {
 try { TIMER = JSON.parse(localStorage.getItem("timer")); } catch (e) { TIMER = null; }
 bindTheme();
 bindTabs();
+$("open-study").addEventListener("click", () => document.querySelector('#tabs [data-tab="study"]').click());
+Today.bind();
+Review.bind();
+Progress.bind();
+if(["#career","#portfolio","#progress"].includes(location.hash)) document.querySelector('[data-tab="progress"]').click();
+if(location.hash==="#review") document.querySelector('[data-tab="review"]').click();
 bindTimer();
 bindLogButtons();
 bindSettings();
 renderTimer();
 
-if (!GH.hasToken()) {
+if (!GH.hasToken() && !["#review","#progress","#career","#portfolio"].includes(location.hash)) {
   status("Tap ⚙️ — add your GitHub token", "warn");
   openOverlay();
-} else {
+} else if (GH.hasToken()) {
   status("Loading…", "warn");
   loadRepo().then(() => { hideStatus(); renderAll(); })
     .catch(e => { console.error("APP ERROR:", e); status(e.message, "err"); });

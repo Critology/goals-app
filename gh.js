@@ -51,10 +51,10 @@ const GH = (() => {
   }
 
   // Create or update a file (UTF-8 text). SHA is fetched automatically.
-  async function putFile(path, text, message) {
-    let sha;
-    const cur = await getFile(path);
-    if (cur) sha = cur.sha;
+  async function putFile(path, text, message, original) {
+    // When supplied, use the revision the user actually edited.
+    const cur = original === undefined ? await getFile(path) : original;
+    const sha = cur?.sha;
     const body = { message, branch: BRANCH, content: encodeB64(text) };
     if (sha) body.sha = sha;
     const r = await req("/contents/" + encPath(path), { method: "PUT", body: JSON.stringify(body) });

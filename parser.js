@@ -119,7 +119,7 @@ const Parser = (() => {
     for (const line of (text || "").split(/\r?\n/)) {
       const m = SESSION_ROW.exec(line.trim());
       if (m && !removed && m[1] === s.start && m[2] === s.end &&
-          m[3].trim() === s.subject && parseInt(m[4], 10) === s.minutes) {
+          m[3].trim() === s.subject && parseInt(m[4], 10) === s.minutes && m[5] === s.note) {
         removed = true;
         continue;
       }

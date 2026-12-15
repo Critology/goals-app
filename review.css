@@ -1,0 +1,50 @@
+#tab-review {max-width:760px;margin:36px auto 0}
+#tab-review h2,#card-heading {font-size:32px;text-transform:none;color:var(--text);margin:0;letter-spacing:-.04em}
+.review-head,.review-modes,#card-form .row {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#card-new,#card-cancel {margin-left:auto}
+#review-count,#review-storage,.review-row small,.quiz-score {color:var(--muted);font-size:14px}
+#review-storage {margin-top:22px}
+.review-modes {border-bottom:1px solid var(--border);margin-top:18px}
+.review-modes [aria-pressed=false] {color:var(--muted)}
+.review-modes [aria-pressed=true] {border-bottom:2px solid currentColor}
+#review-main {margin:26px 0;overflow-wrap:anywhere}
+#review-main h3 {font-size:28px;margin-bottom:16px}
+#review-main .primary {margin:10px 12px 10px 0}
+.review-topic {color:var(--accent);font-weight:600}
+.question,.answer,.explain,.review-row summary div {white-space:pre-wrap;overflow-x:auto}
+.question {font-size:clamp(23px,3vw,34px);line-height:1.3;font-weight:650;letter-spacing:-.025em;margin:20px 0 30px}
+#review-main code {font-size:.8em;color:var(--green)}
+.answer {font-size:23px;margin-bottom:12px;color:var(--green)}
+.explain {font-size:18px;line-height:1.5;margin:6px 0 20px}
+.ratings {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}
+.rating,.choice {background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:5px;font:inherit;cursor:pointer;padding:14px 4px;overflow-wrap:anywhere}
+.rating:hover,.choice:enabled:hover {border-color:var(--accent)}
+.rating small,.review-row small {display:block;margin-top:4px;color:var(--muted)}
+.choice {display:block;width:100%;margin-bottom:10px;text-align:left;padding:14px}
+.choice:disabled {cursor:default}
+.correct {border-color:var(--green);color:var(--green)}
+.wrong,#review-error,#card-error,#card-delete {color:var(--red)}
+.verdict {display:block;margin:20px 0 8px}
+.review-row {padding:14px 0;border-bottom:1px solid var(--border)}
+.review-row summary {cursor:pointer}
+.review-row summary small {display:inline}
+.review-row summary div {margin:6px 0}
+#card-dialog {margin:auto;padding:24px;width:min(94vw,560px);border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--card)}
+#card-dialog::backdrop {background:#080808a8}
+#card-form input,#card-form textarea {display:block;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;font-size:16px;padding:10px;resize:vertical;margin:5px 0 12px}
+#card-form .row {margin-top:14px;gap:6px}
+#review-shortcut {font-size:15px}
+@media(min-width:761px) and (max-width:1000px){
+  nav#tabs {gap:9px}
+  nav#tabs button svg {display:none}
+  nav#tabs button {font-size:14px}
+}
+@media(max-width:480px){
+  nav#tabs {gap:1px;padding-inline:3px}
+  nav#tabs button {font-size:10px;letter-spacing:0;min-width:0}
+  .review-head {gap:8px}
+  .review-head h2 {font-size:26px}
+  .review-modes {gap:5px}
+  #card-dialog {padding:14px}
+  .ratings {gap:5px}
+}

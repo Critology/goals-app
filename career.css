@@ -1,0 +1,38 @@
+.career h3,.role-editor h3 {margin:0;font-size:26px;letter-spacing:-.03em}
+.career p {margin:4px 0}
+.role-filters,.role-actions {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.role-filters {margin:20px 0 8px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.role-filters button {color:var(--muted);font-size:15px;padding:0 10px}
+.role-filters button[aria-pressed=true] {background:var(--card);color:var(--accent);border-radius:5px}
+.role-row {display:grid;grid-template-columns:1fr 100px 1fr auto;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.role-row strong {font-size:18px}
+.role-row a,.role-due {font-size:14px;color:var(--accent)}
+.role-stage,.milestone strong {font-size:14px;color:var(--green)}
+.role-editor {margin:auto;background:var(--card);color:var(--text);padding:22px;border:1px solid var(--border);border-radius:8px;width:min(94vw,560px);max-height:90dvh}
+.role-editor::backdrop {background:#080808a8}
+.role-editor form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.role-editor label {font-size:14px;color:var(--muted)}
+.role-editor :is(input,textarea,select) {display:block;width:100%;margin-top:5px;background:var(--bg);color:var(--text);padding:10px;font:inherit;font-size:16px;border:1px solid var(--border);border-radius:5px}
+.role-editor :disabled {opacity:.45}
+.role-editor :is(h3,p,.role-actions,label:has(textarea),label:has([type=url])) {grid-column:1/-1}
+.role-editor p:empty {display:none}
+.role-actions {justify-content:flex-end}
+.role-actions button:first-child:nth-last-child(3) {margin-right:auto;color:var(--muted)}
+.milestones {margin:28px 0}
+.milestone {display:grid;grid-template-columns:130px 70px 1fr 110px;gap:12px;align-items:center;margin:14px 0}
+.milestone progress {width:100%;min-width:0;height:5px;accent-color:var(--accent)}
+.milestone .fine {text-align:right}
+@media(max-width:620px){
+  .role-row {grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .role-row>:nth-child(even) {justify-self:end}
+  .role-filters {gap:2px}
+  .role-filters button {padding:0 6px}
+  .role-editor {padding:14px}
+  .role-editor form {gap:10px}
+  .milestone {grid-template-columns:1fr auto auto;gap:5px 12px}
+  .milestone progress {grid-row:2;grid-column:1/-1}
+  #progress-tools button {font-size:clamp(12px,3.55vw,14px);padding-inline:3px}
+}
+@media(max-width:380px){
+  .role-editor form {grid-template-columns:minmax(0,1fr)}
+}

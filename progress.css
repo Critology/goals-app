@@ -1,0 +1,88 @@
+#tab-progress {margin-top:24px}
+.progress-head,#progress-tools,.skill-links,#session-tags {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.progress-head h2,#local-study h2 {margin:0;color:var(--text);font-size:34px;letter-spacing:-.04em;font-weight:720}
+#progress-source,.fine,.measure span,.week-caption,.skill-form [role=status] {font-size:14px;color:var(--muted);line-height:1.55}
+#log-study {margin-left:auto}
+#progress-tools {margin:15px 0 24px;border-bottom:1px solid var(--border);min-height:50px}
+#progress-tools button {color:var(--muted)}
+#progress-tools [aria-pressed=true] {border-bottom:2px solid currentColor;color:var(--accent)}
+#report-period {flex:none;margin-left:auto;padding:6px 10px;font-size:15px}
+.skill-layout {display:grid;grid-template-columns:32% 1fr;gap:6%}
+.skill-detail,.skill-tree,.study-report,.breakdown,.measure {min-width:0}
+.skill-tree summary,.related summary {cursor:pointer;padding:12px 0;font-weight:650}
+.skill-tree details {border-bottom:1px solid var(--border)}
+.skill-tree details:last-of-type {margin-bottom:18px}
+.skill-tree summary small {float:right;color:var(--muted);font-weight:500}
+.leaf {display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;width:calc(100% - 6px);margin-left:6px;padding:12px 5px 12px 20px;cursor:pointer;background:none;border:0;border-left:1px solid var(--border);color:var(--muted);text-align:left;font-size:15px}
+.leaf:before {content:"";position:absolute;left:0;top:50%;width:13px;border-top:1px solid var(--border)}
+.leaf:hover {color:var(--text)}
+.leaf[aria-pressed=true] {color:var(--accent);font-weight:700}
+.level-dots {display:flex;gap:3px}
+.level-dots i {background:var(--track);height:8px;width:8px;border-radius:50%}
+.level-dots .on {background:var(--green)}
+.skill-detail {scroll-margin-top:16px}
+.eyeline {font-size:15px;color:var(--accent);margin-top:10px}
+.skill-detail h3 {font-size:clamp(28px,4vw,39px);letter-spacing:-.04em;margin:4px 0 8px;line-height:1.15}
+.skill-goal {font-size:18px;line-height:1.45}
+.measures {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.measure strong {display:block;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.035em;font-weight:620}
+.related p {margin:6px 0;overflow-wrap:anywhere}
+.local-entry {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.skill-form,#local-study form {display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.skill-form {border-top:1px solid var(--border);padding-top:20px;margin-top:12px}
+.skill-form label,#local-study label {font-size:15px;color:var(--muted)}
+.skill-form select,.skill-form textarea,#local-study input,#local-study select {display:block;width:100%;margin-top:5px;font:inherit;font-size:16px}
+.skill-form textarea {border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:5px;padding:12px;resize:vertical}
+.skill-form button {justify-self:start}
+.skill-links {margin-top:10px}
+#local-study {background:var(--bg);color:var(--text);margin:auto;width:min(92vw,440px);padding:24px;border-radius:6px;border:1px solid var(--border)}
+#local-study::backdrop {background:#080808a8}
+#session-tags {max-width:520px;margin:0 auto 12px}
+#session-tags[hidden],#log-study[hidden] {display:none}
+#session-tags select {width:0}
+.study-report h3 {font-size:21px;font-weight:660;letter-spacing:-.02em;margin:0 0 6px}
+.study-report>.measures {margin:14px 0 22px}
+.pace,.forecast,.report-grid {border-top:1px solid var(--border);padding:22px 0}
+.week-bars {height:158px;position:relative;margin:32px 0 36px;display:flex;gap:clamp(4px,1vw,12px);align-items:end}
+.week-bars:after {content:"";border-top:1px dashed var(--muted);bottom:var(--target);position:absolute;width:100%;pointer-events:none}
+.week-column {border:0;position:relative;background:transparent;cursor:pointer;height:100%;flex:1;min-width:0;padding:0;display:flex;align-items:end;color:var(--text)}
+.week-column i {width:100%;background:var(--green);font-style:normal;position:relative;min-height:2px;opacity:.75}
+.week-column[aria-pressed=true] i,.week-column:hover i {background:var(--accent);opacity:1}
+.week-column span,.week-column small {position:absolute;width:100%;left:0;bottom:calc(100% + 4px);font-size:14px;white-space:nowrap;z-index:1}
+.week-column small {bottom:auto;top:calc(100% + 6px);color:var(--muted);font-size:13px}
+.week-column span {text-shadow:0 1px 3px var(--bg)}
+.week-caption {color:var(--text)}
+.report-grid {display:grid;grid-template-columns:1fr 1fr;gap:7%;border-bottom:1px solid var(--border);margin-bottom:24px}
+.break-row {display:grid;grid-template-columns:1fr auto;gap:7px;margin:12px 0;font-size:15px}
+.break-row span:nth-child(2) {color:var(--muted)}
+.break-row progress {grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;background:var(--track)}
+.break-row progress::-webkit-progress-bar {background:var(--track)}
+.break-row progress::-webkit-progress-value {background:var(--accent)}
+.break-row progress::-moz-progress-bar {background:var(--accent)}
+@media(min-width:761px) and (max-width:1000px){
+  nav#tabs button svg {display:none}
+  nav#tabs {gap:10px}
+  nav#tabs button {font-size:13px}
+}
+@media(max-width:720px){
+  .skill-layout,.report-grid {display:block}
+  .skill-detail,.breakdown+.breakdown {margin-top:26px}
+  .measures {gap:9px}
+  .measure span {font-size:13px;display:block;min-height:40px}
+  .measure strong {font-size:19px}
+  .week-column small {font-size:11px}
+  .week-column span {font-size:11px}
+  .week-column:nth-child(even) small {display:none}
+  .week-bars:has(> :nth-child(12)) .week-column span {display:none}
+  #progress-tools {gap:4px}
+  #progress-tools button,#report-period {font-size:14px;padding-inline:5px}
+  .progress-head {gap:8px}
+  #tab-progress .progress-head h2 {font-size:29px}
+  #progress-source {order:4;flex-basis:100%}
+}
+@media(max-width:410px){
+  nav#tabs button {font-size:10px;letter-spacing:-.02em}
+  nav#tabs:has([data-tab="practice"]:not(.hidden)) button[data-tab="dashboard"] span {font-size:0}
+  nav#tabs:has([data-tab="practice"]:not(.hidden)) button[data-tab="dashboard"] span:after {content:"Home";font-size:10px}
+  #session-tags {gap:5px}
+}
