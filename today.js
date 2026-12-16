@@ -37,18 +37,30 @@ const Today = (() => {
   function render() {
     if (!plan) return;
     $("planner").hidden = false;
-    $("plan-date").textContent = fmt(date);
+    $("plan-date").textContent = Parser.parseISO(date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
     const list = plan.tasks.filter(t => t.date === date || (!t.done && t.date < date));
     const future = plan.tasks.filter(t => t.date > date).sort((a,b) => a.date.localeCompare(b.date));
-    const count = list.filter(t => t.done).length;
+    const done = list.filter(t => t.done);
+    const pending = list.filter(t => !t.done);
+    const active = pending.findIndex(t => t.id === TIMER?.taskId);
+    if (active > 0) pending.unshift(...pending.splice(active,1));
+    const count = done.length;
+    const week = STATE.course.current_week;
+    $("day-lesson").hidden = $("day-dsa").hidden = !week;
+    $("day-lesson").textContent = "Week " + week + " lesson";
+    $("day-lesson").onclick = () => Learn.openWeek(week,"read");
+    $("day-dsa").onclick = () => Learn.openWeek(week,"dsa");
     const logged = STATE.sessions.filter(s => s.date === date && isDs(s.subject)).reduce((n,s) => n+s.minutes,0);
-    const minutes = list.reduce((n,t) => n+t.minutes,0);
+    const minutes = pending.reduce((n,t) => n+t.minutes,0);
     $("plan-count").textContent = count + " of " + list.length + " done";
     $("plan-progress").max = list.length || 1;
     $("plan-progress").value = count;
-    $("plan-time").textContent = duration(logged) + " logged / " + duration(minutes) + " planned";
-    $("tasks").replaceChildren(...list.map(t => row(t,false)));
-    if (!list.length) $("tasks").textContent = "No tasks today. Add one or bring a future task forward.";
+    $("plan-time").textContent = duration(minutes) + " left · " + duration(logged) + " logged";
+    $("queue-title").textContent = active >= 0 ? "In progress" : pending.length ? "Up next" : count ? "All done for today" : "Plan your day";
+    $("tasks").replaceChildren(...pending.map(t => row(t,false)));
+    $("completed").hidden = !count;
+    $("completed-count").textContent = "Completed (" + count + ")";
+    $("done-tasks").replaceChildren(...done.map(t => row(t,false)));
     $("upcoming").hidden = !future.length;
     $("future-tasks").replaceChildren(...future.map(t => row(t,true)));
     if (!reflectionDirty) $("reflect-text").value = plan.reflections[date] || "";
@@ -93,6 +105,10 @@ const Today = (() => {
         if (!TIMER) startTimer(t);
         $("open-study").click();
       };
+      if (typeof Notebooks!=="undefined" && Practice.local) {
+        const id=running && TIMER.book || Focus.resolve(t);
+        if(id)item.append(Notebooks.control(id,"Open in VS Code"));
+      }
       item.append(start);
     }
     const more = document.createElement("button");
@@ -132,18 +148,26 @@ const Today = (() => {
     $("editor-heading").textContent = t ? "Edit task" : "Add task";
     $("editor-error").textContent = "";
     $("task-name").value = t?.title || "";
+    $("task-book").value = t?.book || "";
     $("task-minutes").value = t?.minutes || 45;
     $("task-day").min = date;
     $("task-day").value = t?.date > date ? t.date : date;
     $("remove-task").hidden = !t;
+    $("prioritize").hidden = !!t?.done;
+    $("prioritize").setAttribute("aria-pressed","false");
     $("task-editor").showModal();
   }
 
   function bind() {
     const dialog = $("task-editor");
+    Focus.populate($("task-book"));
     $("new-task").onclick = () => open();
     $("cancel-task").onclick = () => dialog.close();
     $("move-tomorrow").onclick = () => { $("task-day").value = Parser.isoDate(Parser.addDays(new Date(),1)); };
+    $("prioritize").onclick = e => {
+      const button = e.currentTarget;
+      button.setAttribute("aria-pressed",button.getAttribute("aria-pressed") !== "true");
+    };
     $("remove-task").onclick = async () => {
       if (!confirm("Remove this task from your daily plan? Logged sessions will stay.")) return;
       if (await update(p => {p.tasks = p.tasks.filter(t => t.id !== editing);})) dialog.close();
@@ -152,11 +176,15 @@ const Today = (() => {
       e.preventDefault();
       const title = $("task-name").value.trim();
       if (!title) { $("editor-error").textContent = "Enter a task name."; return; }
-      const fields = {title, minutes:Number($("task-minutes").value), date:$("task-day").value};
+      const fields = {title, book:$("task-book").value || undefined, minutes:Number($("task-minutes").value), date:$("task-day").value};
       if (await update(p => {
         const old = p.tasks.find(t => t.id === editing);
         if (old) Object.assign(old,fields,{done:old.done && fields.date === date});
         else p.tasks.push({...fields, id:makeId(), done:false});
+        if ($("prioritize").getAttribute("aria-pressed") === "true") {
+          const index = old ? p.tasks.indexOf(old) : p.tasks.length-1;
+          p.tasks.unshift(...p.tasks.splice(index,1));
+        }
       })) dialog.close();
     };
     $("reflect-text").oninput = () => { reflectionDirty = true; };

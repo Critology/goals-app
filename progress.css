@@ -82,7 +82,5 @@
 }
 @media(max-width:410px){
   nav#tabs button {font-size:10px;letter-spacing:-.02em}
-  nav#tabs:has([data-tab="practice"]:not(.hidden)) button[data-tab="dashboard"] span {font-size:0}
-  nav#tabs:has([data-tab="practice"]:not(.hidden)) button[data-tab="dashboard"] span:after {content:"Home";font-size:10px}
   #session-tags {gap:5px}
 }

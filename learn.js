@@ -284,5 +284,10 @@ const Learn = (() => {
       go(week-1);
     },"reader-choice reader-track");
   }
-  return {bind,checklist,sync,trackLink};
+  function openWeek(week,section) {
+    document.querySelector('[data-tab="course"]').click();
+    mode=section;
+    go(week-1);
+  }
+  return {bind,checklist,sync,trackLink,openWeek,diagram};
 })();

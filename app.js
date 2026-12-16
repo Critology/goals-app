@@ -225,7 +225,7 @@ function startTimer(task) {
   if (TIMER || !STATE) return;
   TIMER = {
     subject: task ? DS_SUBJECT : $("timer-subject").value || DS_SUBJECT,
-    startedAt: Date.now(), pausedMs:0, taskId:task?.id,
+    startedAt: Date.now(), pausedMs:0, taskId:task?.id, book:Focus.resolve(task),
     title:task?.title, skill:task?.skill||"", kind:task?.kind||"", planned:task?.minutes, note:""
   };
   $("timer-message").textContent = "";
@@ -240,6 +240,7 @@ function elapsed(t, now) {
 }
 
 function renderTimer() {
+  Focus.refresh(TIMER);
   const bar = $("timer-bar");
   const duration = fmtDur(TIMER ? elapsed(TIMER,Date.now()) : 0);
   bar.classList.toggle("hidden",!TIMER);
@@ -289,8 +290,13 @@ function bindTimer() {
       await withBusy(async () => {
         await addSession({date:day,start:hhmm(start),end:hhmm(end),subject:t.subject || DS_SUBJECT,minutes,note},"Log study session " + day);
         TIMER = null; saveTimer(); renderTimer(); Today.render();
-        $("timer-message").textContent = minutes + " min saved" + (t.title ? ". Mark the task done on your dashboard when you finish it." : ".");
+        $("timer-message").textContent = minutes + " min saved" + (t.title ? ". Check it off in Today when you finish." : ".");
       });
+      if (!TIMER && t.taskId && $("tab-study").classList.contains("active") && !t.taskId.startsWith("exercise/")) {
+        document.querySelector('[data-tab="dashboard"]').click();
+        status(minutes + " min saved. Check off the task when finished.", "ok");
+        setTimeout(() => { if ($("status").classList.contains("ok")) hideStatus(); },3500);
+      }
       if (TIMER) $("timer-message").textContent = "Session not saved. Your timer is paused. Try saving again.";
     } finally {
       $("timer-stop").disabled = $("timer-pause").disabled = $("timer-note").disabled = false;

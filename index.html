@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="portfolio.css">
 <link rel="stylesheet" href="career.css">
 <link rel="stylesheet" href="learn.css">
+<link rel="stylesheet" href="focus.css">
 </head>
 <body>
 <header>
@@ -36,7 +37,7 @@
 </header>
 
 <nav id="tabs">
-  <button data-tab="dashboard" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Dashboard</span></button>
+  <button data-tab="dashboard" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Today</span></button>
   <button data-tab="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Study</span></button>
   <button data-tab="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4.5 20 8l-8 3.5L4 8l8-3.5Z"/><path d="M7 10.5V14c0 1.6 2.2 3 5 3s5-1.4 5-3v-3.5"/></svg><span>Course</span></button>
   <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M6 3h12M8 13l3 3 5-6"/></svg><span>Review</span></button>
@@ -46,21 +47,27 @@
 <main>
   <!-- DASHBOARD -->
   <section id="tab-dashboard" class="tab active">
-    <div class="cover">
+    <div class="cover day-cover">
       <div class="issue" id="issue">Study plan</div>
-      <h2>Data<br>Science</h2>
-      <button class="primary" id="open-study">Study timer <span aria-hidden="true">↗</span></button>
+      <h2>Today</h2>
+      <div id="plan-date"></div>
     </div>
     <section id="planner" hidden>
+      <div class="plan-progress"><span id="plan-count" aria-live="polite"></span><span id="plan-time"></span></div>
+      <progress id="plan-progress" aria-label="Today's tasks"></progress>
       <div class="plan-head">
-        <h2>Today <span id="plan-date"></span></h2>
+        <h2 id="queue-title">Up next</h2>
         <button id="new-task" class="quiet">+ Add task</button>
       </div>
-      <div class="plan-progress"><span id="plan-count"></span><span id="plan-time"></span></div>
-      <progress id="plan-progress" aria-label="Today's tasks"></progress>
-      <ul id="tasks"></ul>
+      <ol id="tasks"></ol>
+      <details id="completed"><summary id="completed-count"></summary><ul id="done-tasks"></ul></details>
       <details id="upcoming"><summary>Upcoming</summary><ul id="future-tasks"></ul></details>
-      <button class="quiet" id="review-shortcut">Review cards</button>
+      <div class="day-links">
+        <button class="quiet" id="day-lesson">Lesson</button>
+        <button class="quiet" id="day-dsa">DSA</button>
+        <button class="quiet" id="review-shortcut">Review cards</button>
+        <button class="quiet" id="open-study">Study timer</button>
+      </div>
       <details id="reflection"><summary>Daily reflection</summary>
         <form id="reflect-form">
           <label for="reflect-text">What clicked today? What needs another attempt?</label>
@@ -91,18 +98,25 @@
       <select id="timer-subject" aria-label="Study subject"></select>
     </div>
     <div id="focus-title"></div>
-    <div id="timer-display">00:00:00</div>
-    <div id="session-tags" hidden>
-      <select id="timer-skill" aria-label="Session skill"><option value="">Choose skill</option></select>
-      <select id="timer-kind" aria-label="Study type"><option value="">Study type</option></select>
-    </div>
-    <input id="timer-note" aria-label="Session note" placeholder="Add a session note" maxlength="300" hidden>
-    <div class="row center">
+    <div id="timer-controls">
+      <div id="timer-display">00:00:00</div>
       <button id="timer-start" class="primary big-btn">Start</button>
       <button id="timer-pause" class="quiet" hidden>Pause</button>
       <button id="timer-stop" class="danger big-btn hidden">Stop &amp; save</button>
     </div>
     <p id="timer-message" role="status"></p>
+    <div class="session-fields">
+    <div id="session-tags" hidden>
+      <select id="timer-skill" aria-label="Session skill"><option value="">Choose skill</option></select>
+      <select id="timer-kind" aria-label="Study type"><option value="">Study type</option></select>
+    </div>
+    <input id="timer-note" aria-label="Session note" placeholder="Add a session note" maxlength="300" hidden>
+    </div>
+    <section id="session-reading" hidden>
+      <select id="book-select" aria-label="Study topic"></select>
+      <div id="book-action"></div>
+      <article id="reading"></article>
+    </section>
     <h2>Recent sessions</h2>
     <ul id="sessions-list" class="list"></ul>
   </section>
@@ -177,9 +191,11 @@
   <form id="task-form">
     <h2 id="editor-heading">Add task</h2>
     <label>Study task<input id="task-name" required maxlength="300" placeholder="Practice NumPy indexing"></label>
+    <label>Lesson<select id="task-book"><option value="">Match automatically</option></select></label>
     <label>Planned minutes<input id="task-minutes" type="number" min="1" max="1440" required></label>
     <label>Schedule for<input id="task-day" type="date" required></label>
     <button id="move-tomorrow" type="button" class="quiet">Tomorrow</button>
+    <button id="prioritize" type="button" class="quiet" aria-pressed="false">Do first</button>
     <p id="editor-error" role="alert"></p>
     <div class="row">
       <button id="remove-task" type="button" class="quiet">Remove</button>
@@ -224,6 +240,8 @@
 <script src="vendor/katex/katex.min.js"></script>
 <script src="curriculum.js"></script>
 <script src="learn.js"></script>
+<script src="focus-content.js"></script>
+<script src="focus.js"></script>
 <script src="cards.js"></script>
 <script src="review.js"></script>
 <script src="skills.js"></script>

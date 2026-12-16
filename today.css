@@ -1,7 +1,7 @@
-#planner {margin:28px 0 0;padding-bottom:18px;border-bottom:1px solid var(--border)}
+#planner {margin:18px 0 0;padding-bottom:18px;border-bottom:1px solid var(--border)}
 .plan-head,.plan-progress,.block {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .plan-head h2,#task-editor h2 {margin:0;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.03em}
-#plan-date {margin-left:6px;font-size:16px;letter-spacing:0;font-weight:450;color:var(--muted)}
+#plan-date {font-size:16px;color:#eeeae3}
 .plan-progress {margin-top:12px;font-size:14px;color:var(--muted)}
 #plan-count {white-space:nowrap}
 #plan-time {text-align:right}
@@ -52,3 +52,31 @@
   #timer-display {margin:36px 0}
 }
 
+
+.day-cover {padding:22px 4%;border-radius:12px}
+.day-cover h2 {font-size:clamp(42px,6vw,62px);margin:10px 0 12px}
+#plan-progress {margin-bottom:20px;border-radius:4px;overflow:hidden}
+#tasks {list-style:none;padding:0;margin:6px 0 0}
+#tasks .block {padding:18px 12px}
+#tasks .block:first-child {background:var(--accent-soft,color-mix(in srgb,var(--accent) 9%,transparent));border-radius:10px;border-bottom:0;box-shadow:inset 3px 0 var(--accent)}
+#tasks .block:first-child .block-title {font-weight:700}
+#tasks .block:first-child .run:enabled {background:var(--accent);color:var(--btnfg);border-radius:7px;padding-inline:16px}
+#tasks .block-title {min-width:0}
+#tasks .block-title small {font-weight:500;margin-top:6px}
+#planner .block input {border-radius:6px;width:22px;height:22px}
+#planner .block input:checked::after {margin:2px auto}
+#planner .run {flex:none}
+.day-links {display:flex;flex-wrap:wrap;gap:0 12px;margin:12px 0 0}
+#prioritize[aria-pressed=true] {background:var(--accent);color:var(--btnfg);border-radius:6px}
+#prioritize[aria-pressed=true]::before {content:"✓ "}
+@media(max-width:600px){
+  .day-cover {padding:16px 18px}
+  .day-cover h2 {font-size:42px}
+  #tasks .block {display:grid;grid-template-columns:24px 1fr 32px;align-items:start;padding:14px 10px 10px 14px}
+  #tasks .block input {margin:2px 0 0}
+  #tasks .block-title {grid-column:2;grid-row:1}
+  #tasks .more {grid-column:3;grid-row:1;margin-top:-10px}
+  #tasks .run {grid-column:2;justify-self:start;min-height:36px}
+  .plan-progress {flex-wrap:wrap;gap:4px 10px}
+  .plan-head h2 {font-size:21px}
+}
