@@ -1,0 +1,58 @@
+#reader{scroll-margin-top:12px;margin:12px 0 30px}
+#course-tracker[hidden],#course-archive[hidden]{display:none}
+.reader-head,.reader-modes,.reader-nav{display:flex;align-items:center;gap:6px;min-width:0}
+.reader-head{justify-content:space-between;margin-bottom:16px;gap:12px}
+.reader-nav{flex:1;max-width:480px}
+.reader-nav button{font:500 26px/1 Nunito;width:44px;min-height:44px;padding:0;flex-shrink:0}
+.reader-nav button:disabled{opacity:.35}
+.reader-week{width:0;flex:1;min-width:0;font:700 16px Nunito;text-overflow:ellipsis;height:44px;padding:0 10px}
+.reader-modes button,.reader-mark,.reader-choice{font:700 15px/1.35 Nunito;min-height:44px;padding:10px 14px}
+.reader-modes button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.reader-grid{display:grid;grid-template-columns:1.55fr 1fr;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--border)}
+.reader-grid>*{min-width:0;padding:clamp(18px,3vw,34px);overflow-wrap:anywhere}
+.reader-side{border-left:1px solid var(--border)}
+.reader-tag{display:block;color:var(--accent);font:800 12px/1.5 Nunito;text-transform:uppercase;letter-spacing:.07em}
+#reader h2{color:var(--text);font:800 clamp(25px,3vw,34px)/1.12 Nunito;letter-spacing:-.03em;text-transform:none;margin:8px 0 16px}
+#reader h3{color:var(--text);font:800 20px/1.25 Nunito;letter-spacing:-.02em;margin:0 0 8px;text-transform:none}
+.reader-grid p,.reader-grid li{font:500 17px/1.6 Nunito;margin:0 0 14px}
+.reader-grid ol{padding-left:22px}
+.reader-question{border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
+.reader-choice{display:block;width:100%;text-align:left;margin:6px 0;background:transparent;white-space:normal;color:var(--text);border:1px solid var(--border)}
+.reader-choice:disabled{opacity:.62}
+.reader-choice.right{border-color:var(--accent);opacity:1;background:var(--accent-soft)}
+.reader-feedback:not(:empty){margin-top:16px}
+.reader-feedback strong{color:var(--accent)}
+.reader-link{display:block;color:var(--text);text-decoration:none;padding:17px 0;border-top:1px solid var(--border);line-height:1.4}
+.reader-link strong{display:block;margin-top:5px;font-size:16px}
+.reader-link:hover strong{text-decoration:underline}
+.reader-mark{margin-top:12px;width:100%;background:var(--accent);color:var(--btnfg);border-color:transparent}
+.reader-mark[aria-pressed=true]{color:var(--text);background:var(--accent-soft)}
+.reader-grid .reader-hint,.reader-note,#course-archive{color:var(--muted);font:600 14px/1.5 Nunito}
+.reader-note{margin-top:10px}
+#open-reader{margin:8px 0;min-height:44px}
+@media(max-width:740px){
+ .reader-head{flex-direction:column;align-items:stretch}
+ .reader-nav{max-width:none}
+ .reader-modes button{flex:1;padding:8px 4px}
+ .reader-grid{grid-template-columns:100%}
+ .reader-side{border-left:0;border-top:1px solid var(--border)}
+ .reader-grid p,.reader-grid li{font-size:16px}
+}
+
+#reader button{cursor:pointer;border-radius:10px}
+#reader button:disabled{cursor:default}
+.reader-nav button,.reader-modes button,.reader-jump{border:1px solid var(--border);background:var(--card);color:var(--text)}
+.reader-jump{display:none}
+@media(max-width:740px){.reader-jump{display:block;color:var(--accent);font-weight:800;font-size:15px;margin-bottom:16px;padding:10px 0;min-height:44px;border:0}}
+
+.reader-library{margin:0 0 16px}
+.reader-library summary,.reader-topic{font:800 15px/1.5 Nunito;color:var(--text);cursor:pointer;padding:9px 0}
+.reader-library summary::marker{color:var(--accent)}
+.reader-tools{display:flex;gap:8px;margin:6px 0 12px}
+.reader-tools input,.reader-tools select{min-width:0;font:600 16px Nunito;height:44px}
+.reader-tools input{flex:1}
+.reader-tools select{width:auto;max-width:49%}
+.reader-topic{display:block;background:transparent;border:0;text-align:left;margin-top:12px}
+.reader-results{padding:0 12px;max-height:55vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:12px}
+.reader-results .reader-link{padding:12px 0}
+.reader-results .reader-hint{padding:10px}

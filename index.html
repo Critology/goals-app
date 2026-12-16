@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="progress.css">
 <link rel="stylesheet" href="portfolio.css">
 <link rel="stylesheet" href="career.css">
+<link rel="stylesheet" href="learn.css">
 </head>
 <body>
 <header>
@@ -108,6 +109,8 @@
 
   <!-- COURSE -->
   <section id="tab-course" class="tab">
+    <div id="reader"></div>
+    <div id="course-tracker" hidden>
     <div class="cards">
       <div class="card"><div class="donut-wrap" id="c-donut"></div><div class="lbl">Course done</div></div>
       <div class="card"><div class="big" id="c-tasks">0/0</div><div class="lbl">Tasks ticked</div></div>
@@ -125,7 +128,9 @@
     <div id="c-spark"></div>
     <h2>Plan progress</h2>
     <div id="course-phases"></div>
-    <p class="muted">Plan is synced from ds-course (read-only) by the PC sync script. Ticks are saved to course_state.json in the private GitHub repo — every device shares them.</p>
+    <details id="course-archive" hidden></details>
+    <p class="muted">Course tasks sync through your private repository. Lesson bookmarks stay on this device.</p>
+    </div>
   </section>
   <section id="tab-review" class="tab">
     <div class="review-head"><h2>Review</h2><span id="review-count"></span><button class="quiet" id="card-new">+ New card</button></div>
@@ -191,6 +196,7 @@
       <h1>Settings</h1>
       <button id="overlay-close" class="icon-btn" title="Close">✕</button>
     </div>
+    <button id="open-reader" class="primary">Browse lessons without signing in</button>
     <h2>GitHub access</h2>
     <p class="muted">Paste a fine-grained personal access token with <b>Contents: Read and write</b> permission on the repo <b>critology/goals-data</b> only. It is stored on this device (localStorage) and never appears in the public app code.</p>
     <div class="row">
@@ -216,6 +222,8 @@
 <script src="today.js"></script>
 <script src="vendor/fsrs.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
+<script src="curriculum.js"></script>
+<script src="learn.js"></script>
 <script src="cards.js"></script>
 <script src="review.js"></script>
 <script src="skills.js"></script>

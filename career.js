@@ -21,7 +21,7 @@ const Career = (() => {
     const goals=[
       ["Study hours",Math.floor(minutes/60),[1,10,40,100,200,400,600,800]],
       ["Card ratings",data.ratings?.length||0,[1,10,50,100,250,500,1000]],
-      ["Linked projects",Object.values(data.portfolio||{}).filter(p=>p.url).length,[1,3,6]],
+      ["Linked projects",Object.values(data.portfolio||{}).filter(p=>p.url).length,[1,3,4]],
       ["Applications",(data.career||[]).filter(r=>r.applied).length,[1,5,10,25,50,100]]
     ];
     for(const [name,n,steps] of goals){

@@ -50,7 +50,7 @@ async function loadRepo() {
     body: byPath[P_BODY] || "",
     edu: byPath[P_EDU] || "",
     training: byPath[P_TRAINING] || "",
-    course: byPath[P_COURSE] || "",
+    course: Learn.checklist(byPath[P_COURSE], TICKS),
     sessions: sessFiles.map(f => ({ date: f.date, text: byPath[f.path] || "" })),
   };
   STATE = Parser.buildState(texts, TICKS);
@@ -316,6 +316,7 @@ function renderStudy() {
 
 // ===== Course tab =====
 function renderCourse() {
+  Learn.sync(STATE.course.current_week);
   const c = STATE.course;
   $("c-donut").innerHTML = Chart.donut(c.total ? c.done / c.total * 100 : 0, 84);
   $("c-tasks").textContent = c.done + "/" + c.total;
@@ -431,6 +432,7 @@ function bindSettings() {
 
   $("pat-clear").addEventListener("click", () => {
     GH.clearToken();
+    $("course-tracker").hidden=true;
     Review.load(null,false);
     if ($("tab-progress").classList.contains("active")) Progress.render();
     status("Token removed from this device", "warn");
@@ -479,6 +481,7 @@ $("open-study").addEventListener("click", () => document.querySelector('#tabs [d
 Today.bind();
 Review.bind();
 Progress.bind();
+Learn.bind();
 if(["#career","#portfolio","#progress"].includes(location.hash)) document.querySelector('[data-tab="progress"]').click();
 if(location.hash==="#review") document.querySelector('[data-tab="review"]').click();
 bindTimer();
@@ -486,7 +489,7 @@ bindLogButtons();
 bindSettings();
 renderTimer();
 
-if (!GH.hasToken() && !["#review","#progress","#career","#portfolio"].includes(location.hash)) {
+if (!GH.hasToken() && !["#review","#progress","#career","#portfolio","#learn"].includes(location.hash)) {
   status("Tap ⚙️ — add your GitHub token", "warn");
   openOverlay();
 } else if (GH.hasToken()) {

@@ -4,16 +4,16 @@
 // Milestones follow ds-course/projects/*/README.md, with a final publication review.
 const Portfolio = (() => {
   const projects=[
-    ["01-tabular-ml","Tabular ML","3–4",{
+    ["01-tabular-ml","Tabular ML","4–8",{
       data:"Choose a dataset and define the prediction task.",
       scratch:"Test the four from-scratch models against scikit-learn.",
       baseline:"Compare baseline and tuned models in a results table.",
       tune:"Record the Optuna objective, study and best parameters.",
-      calibration:"Explain metric choice and check probability calibration.",
+      calibration:"Explain the metric. Check calibration for classification or residuals for regression.",
       run:"Reproduce training from the command line using the YAML config.",
       results:"Complete the README with results and lessons learned."
     }],
-    ["02a-image-classifier","Image classifier","6",{
+    ["02a-image-classifier","Image classifier","7–8",{
       loop:"Write a PyTorch training loop from memory.",
       data:"Choose and document the image dataset.",
       transforms:"Separate training transforms from evaluation transforms.",
@@ -21,22 +21,22 @@ const Portfolio = (() => {
       tracking:"Log experiment settings, metrics and sample predictions.",
       errors:"Inspect the confusion matrix and explain typical mistakes."
     }],
-    ["02b-transformer-finetune","Transformer fine-tuning","7",{
+    ["02b-transformer-finetune","Transformer fine-tuning","11",{
       attention:"Draw the Transformer block and explain attention.",
       foundations:"Complete the micrograd and makemore practice.",
       model:"Fine-tune a transformer on a text task.",
       evaluation:"Report per-class metrics and errors against a TF-IDF baseline.",
       tokenizer:"Document special tokens and truncation."
     }],
-    ["03-dl-serving","Model serving","9",{
+    ["03-dl-serving","Model serving","13–15",{
       users:"Define who uses the prediction and what errors cost.",
       artifact:"Save the trained model with metadata.",
       errors:"Explain prediction errors in the README.",
-      api:"Validate inputs and return a label and probability.",
+      api:"Validate inputs. Return a prediction or a sourced answer with an abstention rule.",
       docker:"Build and test the prediction endpoint in Docker.",
       batch:"Implement batch predictions."
     }],
-    ["04-data-pipeline","Data pipeline","11 & 14",{
+    ["04-data-pipeline","Data pipeline","14–15",{
       airflow:"Run Airflow locally with Docker Compose.",
       load:"Verify reruns and backfills for the full training pipeline.",
       dbt:"Add a tested dbt model.",
@@ -46,7 +46,7 @@ const Portfolio = (() => {
       drift:"Generate a drift report or expose a monitoring endpoint.",
       versions:"Document data versioning."
     }],
-    ["05-capstone","Capstone","15–20",{
+    ["05-capstone","Capstone","16–18",{
       spec:"Choose one idea and write the problem, metrics and scope.",
       build:"Run the API, database and pipeline together in Docker.",
       tests:"Pass unit tests and an integration test against the service.",
@@ -54,6 +54,12 @@ const Portfolio = (() => {
       monitoring:"Connect drift monitoring to the pipeline.",
       article:"Publish a technical write-up.",
       career:"Add measured results to the CV and share the project."
+    }],
+    ["00-analytics","Product analytics","1–3",{
+      grain:"Define row grain and reconcile totals after joins.",
+      funnel:"Measure conversion, retention and customer value by cohort.",
+      charts:"Build a dashboard with labeled units and time windows.",
+      memo:"Recommend an action and explain one limitation."
     }]
   ].map(([id,name,weeks,tasks])=>({id,name,weeks,tasks}));
   const release={
@@ -83,7 +89,7 @@ const Portfolio = (() => {
     const body=$("progress-body");body.className="skill-layout portfolio";
     const list=el("div","project-list"),detail=el("section","project-detail");
     const count=projects.filter(p=>!score(p,state(p).ticks||{}).next).length;
-    list.append(el("p","fine",count+" of 6 checklists complete"));
+    list.append(el("p","fine",count+" of "+projects.length+" checklists complete"));
     for(const p of projects){
       const scorecard=score(p,state(p).ticks||{});
       const b=el("button","project-pick",p.name);

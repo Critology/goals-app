@@ -5,7 +5,7 @@ const Review = (() => {
   const scheduler = FSRS.fsrs({enable_fuzz:false});
   const empty = () => ({custom:[],states:{},scores:[]});
   let data, revision, remote, saving=false, mode="due", active, revealed=false, quiz, editId;
-  const cards = () => [...data.custom, ...studyCards.filter(c=>c.week <= (STATE?.course.current_week || (STATE?.course.total ? 20 : 1)))];
+  const cards = () => [...data.custom, ...studyCards.filter(c=>data.states[c.id]?.reps || c.week <= (STATE?.course.current_week || (STATE?.course.total ? 20 : 1)))];
   const due = c => data.states[c.id]?.due ? Date.parse(data.states[c.id].due) : 0;
   const queue = () => cards().filter(c=>due(c)<=Date.now()).sort((a,b)=>(due(a)||Infinity)-(due(b)||Infinity));
   const el = (tag, cls, value) => {
