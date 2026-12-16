@@ -17,12 +17,15 @@ body:has(#tab-study.active.focused) #timer-bar {display:none}
 #reading a:hover,#reading summary:hover {text-decoration:underline}
 #reading pre {font:15px/1.6 Consolas,monospace;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
 #reading .reader-choice {margin:5px 0}
+.focus-math {max-width:100%;overflow-x:auto;overflow-wrap:normal}
+.focus-math .katex-display {width:max-content;margin:12px auto;font-size:1em}
 #reading .correct {color:var(--green);border-color:var(--green)}
 .focus-exercise,.focus-check {padding:20px 0;border-top:1px solid var(--border);margin-top:14px}
 .focus-exercise small {color:var(--accent);font-weight:800;letter-spacing:.08em}
 .focus-progress {margin-top:12px;color:var(--muted);font-size:14px}
 .focus-exercise label {display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;min-height:44px}
-.focus-exercise input {accent-color:var(--accent);width:19px;height:19px}
+.focus-exercise input {flex:none;accent-color:var(--accent);width:19px;height:19px;margin:0}
+.focus-exercise {scroll-margin-top:76px}
 @media(max-width:500px){
   #tab-study.focused #timer-display {font-size:18px}
   #tab-study.focused .big-btn {font-size:13px!important;padding:9px 7px!important}

@@ -31,10 +31,17 @@ const Focus = (() => {
     const topic=practiceReading.find(p=>matches(text,p.title));
     return topic?.id || "week-"+current;
   }
+  const mathTerms=new RegExp("("+Object.keys(inlineMath).sort((a,b)=>b.length-a.length)
+    .map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");
   function add(parent,tag,text="",cls=""){
     const e=document.createElement(tag);
     e.className=cls;
-    e.textContent=text;
+    if(text && ["p","h3","button"].includes(tag)){
+      for(const [i,part] of text.split(mathTerms).entries()){
+        if(i%2)katex.render(inlineMath[part],add(e,"span"),{trust:false});
+        else e.append(part);
+      }
+    }else e.textContent=text;
     parent.append(e);
     return e;
   }
@@ -78,17 +85,37 @@ const Focus = (() => {
     function report(){
       progress.textContent=checked+" / "+total+" exercises done · "+(stored?"On this device":"Temporary progress");
     }
+    function formula(parent,tex){
+      const box=add(parent,"div","","focus-math");
+      katex.render(tex,box,{displayMode:true,trust:false});
+    }
+    let numbered=0;
     function exercise(ex){
-      const number=++total,part=add(root,"section","","focus-exercise");
-      add(part,"small","EXERCISE "+num(number));
+      const guide=!!ex.predict;
+      const number=guide?"guided":++numbered,part=add(root,"section","","focus-exercise");
+      total++;
+      add(part,"small",guide?"GUIDED PRACTICE":"EXERCISE "+num(number));
+      if(guide){
+        add(part,"h3",ex.title);
+        add(part,"p",ex.theory);
+        if(ex.formula)formula(part,ex.formula);
+        add(part,"pre",ex.example);
+        add(part,"p",ex.trace);
+      }
       add(part,"p",ex.prompt);
       if(ex.setup)add(part,"pre",ex.setup);
+      if(guide){
+        add(part,"p","Predict the return value before running your code.");
+        add(part,"pre",ex.predict);
+        add(part,"p",ex.question);
+      }
       if(ex.url)link(part,"Problem statement",ex.url);
       if(ex.solution){
         const detail=add(part,"details");
         add(detail,"summary","Show solution");
         add(detail,"pre",ex.solution);
         add(detail,"p","Expected result · "+ex.expected);
+        if(guide)add(detail,"p",ex.explanation);
       }
       const label=add(part,"label");
       const check=add(label,"input");
@@ -117,10 +144,12 @@ const Focus = (() => {
         choices({q,options,a},i+1);
         topic.exercises.forEach(exercise);
       }
+      exercise(guidedReading[id]);
     }else if(lab){
       add(root,"h2",lab.title);
       add(root,"p",lab.idea);
       add(root,"pre",lab.example);
+      exercise(guidedReading[id]);
       lab.exercises.forEach(exercise);
     }else{
       const n=Number(id.slice(-2)),w=curriculum.weeks[n-1];
@@ -129,6 +158,7 @@ const Focus = (() => {
         add(root,"h2",d.topic);
         choices(d,n);
         add(root,"p",d.why);
+        exercise(guidedReading[id]);
         d.problems.forEach(prompt=>exercise({prompt,url:problemLinks[prompt]}));
       }else{
         const c=w.chapter;
@@ -142,8 +172,9 @@ const Focus = (() => {
         add(root,"p",c.method);
         add(root,"p",c.setup);
         const steps=add(root,"ol");
-        c.steps.forEach(step=>add(steps,"li",step));
+        chapterMath[n-1].forEach(tex=>formula(add(steps,"li"),tex));
         add(root,"p",c.takeaway);
+        exercise(guidedReading[id]);
         for(const r of w.links)link(root,r.author+" · "+r.label,r.url);
         [...c.checks,w].forEach((q,i)=>choices(q,n+i));
         [...w.tasks,...w.sql].forEach(prompt=>exercise({prompt}));
