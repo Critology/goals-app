@@ -12,7 +12,7 @@ const skillTree = [
     ["python","Python",[1,2],"yield list","Build a Matrix class with equality, addition and multiplication tests.",/python|oop project/i],
     ["git","Developer tools",[1],"git","Resolve a merge conflict and explain why you kept each change.",/git|bash/i],
     ["analysis","Data analysis",[1,2,3],"case-1 case-2 case-3","Reconcile totals after a join and explain a change in revenue.",/pandas|sql|funnel|analytics/i],
-    ["dsa","Algorithms",[2,3,18],"lookup bfs complexity","Solve a graph problem and explain the time and space complexity.",/leetcode|trees, graphs|matrix class|tree|algorithm/i]
+    ["dsa","Data structures & algorithms",curriculum.weeks.map((_,i)=>i+1),"lookup bfs complexity "+curriculum.weeks.map((_,i)=>"dsa-"+(i+1)).join(" "),"Solve the weekly set and explain the time and space costs. Retry a miss after 48 hours.",/hash map|operations of a stack/i]
   ]],
   ["Machine learning", [
     ["models","Classical models",[4,5,6,7,8],"baseline","Train a linear model from scratch and compare it with scikit-learn.",/linear regression|from scratch|boosting/i],
@@ -23,7 +23,7 @@ const skillTree = [
     ["series","Forecasting & recommenders",[10,11],"forecast","Compare a rolling forecast with a seasonal baseline."]
   ]],
   ["Data engineering", [
-    ["sql","SQL",[1,2,3,5,10,14],"sql","Use a window function to calculate a rolling seven-day total."],
+    ["sql","SQL refresher",[19,20],"sql","Use a window function to calculate a rolling seven-day total.",/SQL/i],
     ["pipeline","Data pipelines",[14],"etl","Rerun a daily data load and show that it creates no duplicates."],
     ["cloud","Spark & cloud",[14],"spark","Explain the cost of a shuffle and how you would measure it."],
     ["ops","MLOps",[15],"drift","Deploy a model with a health check and monitor a change in its inputs."]

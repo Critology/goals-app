@@ -41,9 +41,7 @@
 
 #reader button{cursor:pointer;border-radius:10px}
 #reader button:disabled{cursor:default}
-.reader-nav button,.reader-modes button,.reader-jump{border:1px solid var(--border);background:var(--card);color:var(--text)}
-.reader-jump{display:none}
-@media(max-width:740px){.reader-jump{display:block;color:var(--accent);font-weight:800;font-size:15px;margin-bottom:16px;padding:10px 0;min-height:44px;border:0}}
+.reader-nav button,.reader-modes button{border:1px solid var(--border);background:var(--card);color:var(--text)}
 
 .reader-library{margin:0 0 16px}
 .reader-library summary,.reader-topic{font:800 15px/1.5 Nunito;color:var(--text);cursor:pointer;padding:9px 0}
@@ -56,3 +54,49 @@
 .reader-results{padding:0 12px;max-height:55vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:12px}
 .reader-results .reader-link{padding:12px 0}
 .reader-results .reader-hint{padding:10px}
+.reader-jumps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 22px;border-block:1px solid var(--border)}
+.reader-jumps button{font:800 15px Nunito;min-height:44px;background:transparent;color:var(--accent);border:0;padding:0}
+.reader-figure,.reader-steps{background:var(--bg);border-radius:16px;margin:22px 0 30px;padding:16px}
+.reader-figure,.reader-question,.reader-side,.reader-main h3{scroll-margin-top:16px}
+.reader-figure>strong{display:block;font:800 18px Nunito;margin-bottom:14px}
+.reader-stage{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;position:relative;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);font:700 15px/1.45 Nunito}
+.reader-stage b{color:var(--accent);white-space:pre-wrap}
+.reader-stage+.reader-stage{margin-top:16px}
+.layout-flow .reader-stage+.reader-stage:before{content:"";position:absolute;left:20px;top:-18px;height:16px;border-left:2px solid var(--accent)}
+.layout-flow .reader-stage+.reader-stage:after{content:"";position:absolute;left:17px;top:-9px;width:6px;height:6px;transform:rotate(45deg);border:solid var(--accent);border-width:0 2px 2px 0}
+.reader-figure figcaption{margin-top:12px}
+.reader-mask{display:flex;gap:3px}
+.reader-mask span{width:24px;text-align:center;border-radius:4px}
+.visible-key{color:var(--accent);background:var(--accent-soft)}
+.reader-grid .reader-steps{padding:10px 16px 10px 38px;margin:16px 0}
+.reader-steps li{font-weight:700;margin:0;padding:6px 0}
+.reader-steps li::marker{color:var(--accent)}
+.reader-main .reader-tag+h3{margin-top:6px!important}
+.reader-feedback p{margin:6px 0}
+@media(min-width:741px){
+ .reader-grid{overflow:clip;align-items:start}
+ .reader-side{position:sticky;top:0;max-height:100vh;overflow:auto}
+}
+
+.reader-feedback{scroll-margin-bottom:90px}
+.reader-bar{height:5px;border-radius:4px;background:var(--accent);margin-top:5px}
+.layout-bars .reader-stage{display:block}
+.layout-bars b{display:block}
+.layout-mask .reader-stage{margin-top:4px;display:grid;grid-template-columns:1fr auto;padding:7px;gap:4px}
+.layout-mask .reader-mask{font-variant-numeric:tabular-nums}
+.layout-fork .reader-stage:nth-child(3),.layout-fork .reader-stage:nth-child(4){margin-left:16px}
+.layout-fork .reader-stage:nth-child(3):before,.layout-fork .reader-stage:nth-child(4):before{content:"";position:absolute;left:-14px;width:13px;border-top:2px solid var(--accent)}
+.layout-fork{position:relative;isolation:isolate}
+.layout-fork:before{content:"";position:absolute;left:19px;top:80px;bottom:110px;border-left:2px solid var(--accent);z-index:-1}
+@media(min-width:480px){
+ .layout-fork{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .layout-fork>*{grid-column:1/-1}
+ .layout-fork .reader-stage:nth-child(3),.layout-fork .reader-stage:nth-child(4){grid-column:auto;margin:0}
+ .layout-fork:before,.layout-fork .reader-stage:before{display:none}
+ .layout-fork .reader-stage{margin:0}
+}
+
+.reader-track{color:var(--accent);margin-bottom:20px}
+@media(max-width:380px){.reader-modes button{font-size:14px;flex:auto}}
+
+#course-phases .reader-track{background:var(--accent-soft);border-radius:10px;cursor:pointer;margin:8px 0}

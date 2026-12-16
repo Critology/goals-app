@@ -2,9 +2,9 @@
 const curriculum = {
   "weeks": [
     {
-      "topic": "Python & SQL",
+      "topic": "Python & DSA",
       "title": "Count the right thing",
-      "idea": "A table has a grain, the thing one row represents. A row might mean one checkout, one item or one attempt to pay. Name that unit before writing a function or selecting a denominator. SQL COUNT(*) includes every row. COUNT(column) skips missing values. COUNT(DISTINCT column) counts distinct non-null values.",
+      "idea": "A table has a grain, the thing one row represents. A row might mean one checkout, one item or one attempt to pay. Name that unit before writing a function or selecting a denominator. A set stores each known ID once. A hash map can also record how often each ID occurs. Both give expected constant-time lookups, so one pass through n purchases takes O(n) expected time and O(k) space for k distinct IDs.",
       "q": "Three rows carry customer IDs A, A and B. One more has no ID. How many customers bought something?",
       "a": "Two customers are identifiable. The fourth row could belong to either or to someone else. Report two known buyers and one unmatched record, then investigate.",
       "links": [
@@ -15,22 +15,103 @@ const curriculum = {
           "url": "https://cs50.harvard.edu/python/weeks/0/"
         },
         {
-          "type": "Read",
-          "author": "Harvard CS50 SQL",
-          "label": "Querying · filtering and aggregate functions",
-          "url": "https://cs50.harvard.edu/sql/notes/0/"
+          "type": "Watch",
+          "author": "MIT 6.006",
+          "label": "Hashing · follow a dictionary lookup",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
         }
       ],
       "tasks": [
-        "Read a CSV with Python, handle missing IDs and test the counts against SQL SELECT, WHERE and GROUP BY.",
+        "Read a CSV with Python. Use a set for distinct IDs and a hash map for frequencies. Test missing and repeated IDs.",
         "Set up Git and a virtual environment. Commit a reproducible script with three unit tests and a README.",
         "Explain the difference between rows and customers on a new table without running a query."
       ],
+      "dsa": {
+        "topic": "Hash maps & sets",
+        "refs": [
+          "1.1",
+          "1.2",
+          "1.3",
+          "1.4",
+          "1.5"
+        ],
+        "q": "Scan 2, 7, 2 with target 4. Which step first proves a pair exists?",
+        "options": [
+          "The third value",
+          "The first value",
+          "The second value"
+        ],
+        "why": "Look up the complement before inserting the current index. The last 2 finds the first 2. A map trades O(n) space for an expected O(n) scan.",
+        "problems": [
+          "Two Sum",
+          "Contains Duplicate",
+          "Valid Anagram",
+          "Group Anagrams",
+          "Top K Frequent Elements"
+        ]
+      },
+      "sql": [],
       "options": [
         "Two known buyers, one unknown",
         "Four distinct buyers",
         "Exactly three buyers"
-      ]
+      ],
+      "chapter": {
+        "title": "Count the right thing",
+        "heading": "What counts as a buyer?",
+        "intro": "Imagine a receipt with two books. A cashier sees one sale, the warehouse sees two units and the loyalty team sees one buyer. Each team can give a correct count. The trouble starts when a report quietly switches units halfway through a calculation.",
+        "detail": "Start with a sentence you could test against a receipt. Count each identified customer with at least one settled purchase during July once. This defines the time window, success condition and key. A failed payment by a new customer never enters the set, even if it has a perfectly good ID.",
+        "figure": "From events to people",
+        "rows": [
+          [
+            "Payment attempts",
+            "A ✓   A ✓   B ×   C ✓   ? ✓"
+          ],
+          [
+            "Settled rows",
+            "A   A   C   ?"
+          ],
+          [
+            "Known IDs",
+            "A   A   C"
+          ],
+          [
+            "Distinct buyers",
+            "A   C"
+          ]
+        ],
+        "caption": "The two purchases by A survive the payment filter. They collapse only when the question changes from purchases to people.",
+        "example": "How much do we know?",
+        "method": "A Python set keeps a single copy of each value. It will happily keep None as a member, so remove missing IDs before counting buyers. A blank string can also masquerade as an ID. Agree on a missing-value rule before comparing the two tools.",
+        "setup": "Start with five attempts. Removing the failed attempt leaves four settled purchases, of which three have an ID.",
+        "steps": [
+          "4 settled − 1 unknown = 3 identified rows",
+          "3 rows − 1 repeat = 2 known buyers",
+          "2 ≤ actual buyers ≤ 3"
+        ],
+        "takeaway": "The lower end assumes the anonymous sale belongs to A or C. The upper end assumes a new buyer. Both rely on stable one-to-one customer IDs. Shared accounts would invalidate that interpretation. Publish the known count together with ID coverage, here 3/4 or 75%.",
+        "checks": [
+          {
+            "q": "Settled IDs are P, P, Q, missing, missing. How many different non-null IDs are there?",
+            "options": [
+              "2",
+              "3",
+              "5"
+            ],
+            "a": "P enters the set once and Q once. Three counts identified rows and five counts purchases."
+          },
+          {
+            "q": "Which change can raise the purchase count while keeping known buyers fixed?",
+            "options": [
+              "Q places another order",
+              "A new identified customer buys",
+              "A failed attempt is logged"
+            ],
+            "a": "Another settled order from Q adds one row and contributes an ID already in the set. A failed attempt is filtered out."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "NumPy & Pandas",
@@ -39,12 +120,6 @@ const curriculum = {
       "q": "One order worth 60 has three line items. The merged table shows 180 in revenue. Would dropping duplicate prices solve it?",
       "a": "No. Two legitimate orders can share a price. Aggregate items to order level or count each order total once by order ID. Check that the total returns to 60.",
       "links": [
-        {
-          "type": "Watch",
-          "author": "Harvard CS50 SQL",
-          "label": "Relating · keys and joins",
-          "url": "https://cs50.harvard.edu/sql/weeks/1/"
-        },
         {
           "type": "Read",
           "author": "pandas",
@@ -60,14 +135,99 @@ const curriculum = {
       ],
       "tasks": [
         "Clean types, duplicates, missing values and outliers in Pandas. Reshape and merge two tables with validated keys.",
-        "Compare NumPy broadcasting to a loop. Build a Matrix class with tests and solve a SQL LEFT JOIN with NULLs.",
+        "Compare NumPy broadcasting to a loop. Build a Matrix class with tests and validate missing keys in a Pandas merge.",
         "Interview drill — diagnose an inflated invoice total and describe the test that catches it."
       ],
+      "dsa": {
+        "topic": "Prefix products & grids",
+        "refs": [
+          "1.6",
+          "1.7",
+          "1.8",
+          "1.9",
+          "1.10",
+          "1.11",
+          "1.12"
+        ],
+        "q": "For [2, 0, 4], what is the product except self at the middle index?",
+        "options": [
+          "8",
+          "0",
+          "Undefined"
+        ],
+        "why": "Multiply the prefix 2 by the suffix 4. Left and right passes avoid division and work even when a value is zero.",
+        "problems": [
+          "Product of Array Except Self",
+          "Valid Sudoku",
+          "Encode and Decode Strings",
+          "Longest Consecutive Sequence",
+          "Set Matrix Zeroes",
+          "Spiral Matrix",
+          "Pascal's Triangle"
+        ]
+      },
+      "sql": [],
       "options": [
         "Aggregate by order ID first",
         "Deduplicate prices",
         "Sum every joined row"
-      ]
+      ],
+      "chapter": {
+        "title": "Catch a bad join",
+        "heading": "Why totals multiply",
+        "intro": "An order header owns the invoice total. A line item owns a quantity and a unit price. When you attach the header to each line, the total travels with it. Summing that column now charges the customer once for every line.",
+        "detail": "Think of a join as nested loops over matching rows. For a key with m rows on the left, each left row meets n right rows. An inner join therefore emits m × n pairs. With zero matches it emits nothing. A left join keeps an unmatched left row with missing right fields.",
+        "figure": "One key, three matches",
+        "rows": [
+          [
+            "Headers",
+            "A · 40     B · 40"
+          ],
+          [
+            "Line keys",
+            "A₁   A₂   A₃   B₁"
+          ],
+          [
+            "Joined totals",
+            "40   40   40   40"
+          ],
+          [
+            "By order",
+            "A · 40     B · 40"
+          ]
+        ],
+        "caption": "Two genuine orders happen to have the same price. Deduplicating on amount loses a sale.",
+        "example": "Recover the invoice total",
+        "method": "Choose one row per order as the target. Group lines by order ID first, computing quantities or line subtotals. Require a unique header key, then join the grouped result to the headers. In Pandas, one-to-one validation can enforce this assumption. Count rows by key and inspect groups larger than one.",
+        "setup": "For the two invoices above, weight each amount by the number of matches to predict the faulty report. Then compare with the header sum.",
+        "steps": [
+          "Joined = 3 × 40 + 1 × 40 = 160",
+          "Unique prices = 40",
+          "Invoices = 40 + 40 = 80"
+        ],
+        "takeaway": "The correct total lies between two tempting errors. Even a matching grand total can hide a lost order offset by a duplicated one. Reconcile amounts by key and inspect keys missing on either side before accepting the merge.",
+        "checks": [
+          {
+            "q": "A key occurs twice in payments and three times in shipments. How many inner-join pairs does it produce?",
+            "options": [
+              "6",
+              "5",
+              "3"
+            ],
+            "a": "Each payment meets all three shipments. Adding counts would describe stacking rows."
+          },
+          {
+            "q": "Which check catches an invoice with no line items?",
+            "options": [
+              "Look for unmatched header IDs",
+              "Check that line IDs are unique",
+              "Sort by price"
+            ],
+            "a": "An invoice can disappear from an inner join even when every existing line has a unique ID."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Product analytics",
@@ -84,27 +244,104 @@ const curriculum = {
         },
         {
           "type": "Read",
-          "author": "PostgreSQL",
-          "label": "Window functions · compare grouping with partitioning",
-          "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
-        },
-        {
-          "type": "Read",
           "author": "Brown University",
           "label": "Seeing Theory · probability and distributions",
           "url": "https://seeing-theory.brown.edu/"
         }
       ],
       "tasks": [
-        "Build a SQL funnel and retention cohorts with CTEs, CASE and window functions. Define a lifetime value proxy with a fixed horizon.",
+        "Build a funnel and retention cohorts in Pandas. Define a lifetime value proxy with a fixed horizon.",
         "Publish the analytics case with Pandas EDA, two charts, a dashboard and a one-page recommendation.",
         "Defend a denominator and give two explanations for the same revenue drop."
       ],
+      "dsa": {
+        "topic": "Two pointers",
+        "refs": [
+          "1.13",
+          "1.14",
+          "2.1",
+          "2.2",
+          "2.3",
+          "2.10"
+        ],
+        "q": "Sorted values are 1, 3, 5, 9. The target is 8. Which endpoint can you discard first?",
+        "options": [
+          "9",
+          "1",
+          "Neither"
+        ],
+        "why": "Even the smallest partner gives 9 + 1 > 8. Each move eliminates an endpoint, so a pair search takes O(n) time.",
+        "problems": [
+          "Two Sum II — Input Sorted",
+          "3Sum",
+          "Valid Palindrome",
+          "Best Time to Buy and Sell Stock",
+          "Container With Most Water",
+          "Move Zeroes"
+        ]
+      },
+      "sql": [],
       "options": [
         "Down 12%",
         "Down 1%",
         "Up 6%"
-      ]
+      ],
+      "chapter": {
+        "title": "Where did the revenue go?",
+        "heading": "Build an identity from units",
+        "intro": "Choose one cohort and one observation window. Write V for visitors, B for buyers, O for orders and R for revenue. Dividing each count by the previous one creates rates you can interpret. Multiplying the rates cancels the intermediate counts, provided the denominators are positive.",
+        "detail": "The definition of a buyer matters. If someone makes three purchases, that person contributes once to conversion and three times to order volume. A change in purchase frequency would vanish from a formula that silently assumed one order per buyer.",
+        "figure": "A week in the shop",
+        "rows": [
+          [
+            "Visitors",
+            "2,000"
+          ],
+          [
+            "5% buy",
+            "100 buyers"
+          ],
+          [
+            "1.5 orders each",
+            "150 orders"
+          ],
+          [
+            "20 per order",
+            "3,000 revenue"
+          ]
+        ],
+        "caption": "The middle stage is an average. No individual needs to place half an order.",
+        "example": "Explain a change without guessing its cause",
+        "method": "Suppose traffic grows by 20%, conversion drops from 5% to 4% and frequency rises from 1.5 to 2. Keep the order value fixed. Compare ratios so different units can be multiplied. A fall of one percentage point here removes a fifth of the original conversion rate.",
+        "setup": "Cancel B, O and V in the product to recover R. Divide the new product by the old one factor by factor.",
+        "steps": [
+          "R = V × (B/V) × (O/B) × (R/O)",
+          "R₂/R₁ = 1.2 × 0.8 × (2/1.5) × 1",
+          "R₂ = 1.28 × 3,000 = 3,840"
+        ],
+        "takeaway": "There are now 96 buyers placing 192 orders. Revenue rose despite fewer buyers. To investigate conversion, compare returning and new visitors separately. A surge of new visitors with lower purchase rates can lower the combined rate even if neither group changed its behavior.",
+        "checks": [
+          {
+            "q": "Visits double, conversion halves, and spending per buyer stays fixed. What happens to revenue?",
+            "options": [
+              "It stays flat",
+              "It doubles",
+              "It halves"
+            ],
+            "a": "The visitor and conversion multipliers give 2 × 0.5 = 1. Spending per buyer already includes frequency."
+          },
+          {
+            "q": "Both segment rates stay fixed while more visitors come from the higher-rate group. What happens to overall conversion?",
+            "options": [
+              "It rises",
+              "It stays fixed",
+              "It must fall"
+            ],
+            "a": "The overall rate weights each group by its share of visitors. Moving weight to the higher rate raises the average."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Linear models & neural nets",
@@ -131,11 +368,94 @@ const curriculum = {
         "Draw a dense layer, check tensor shapes and compare a two-layer network with and without ReLU. Review gradients and matrix decompositions.",
         "Predict the output shape for a batch of 32 with 8 features and 4 neurons, then justify each dimension."
       ],
+      "dsa": {
+        "topic": "Sliding windows",
+        "refs": [
+          "2.4",
+          "2.5",
+          "2.6",
+          "2.7",
+          "2.8",
+          "2.9"
+        ],
+        "q": "The current unique suffix is abc. A second b arrives. What is the longest unique suffix now?",
+        "options": [
+          "cb",
+          "abcb",
+          "b"
+        ],
+        "why": "Move the left boundary past the earlier b. Each endpoint only moves forward, so even repeated shrinking costs O(n) over a scan.",
+        "problems": [
+          "Longest Substring Without Repeating Characters",
+          "Permutation in String",
+          "Longest Repeating Character Replacement",
+          "Minimum Window Substring",
+          "Sliding Window Maximum",
+          "Trapping Rain Water"
+        ]
+      },
+      "sql": [],
       "options": [
         "No, the result is 6x + 1",
         "Yes, depth alone adds a bend",
         "No, the result is 5x − 1"
-      ]
+      ],
+      "chapter": {
+        "title": "One score, many neurons",
+        "heading": "Build a layer from a single prediction",
+        "intro": "Suppose two inputs describe hours studied and hours slept. A linear model gives each hour a fixed effect on the predicted score. A hidden neuron can instead measure whether some combination of the inputs crosses a threshold. The bias moves that threshold away from zero.",
+        "detail": "Place one example in each row of X and one neuron’s weights in each column of W. Each output entry is a dot product. The feature dimension disappears because it is summed over. The bias vector adds one offset per column, repeated across examples.",
+        "figure": "One example through two units",
+        "rows": [
+          [
+            "Input",
+            "x = (2, 1)"
+          ],
+          [
+            "First unit",
+            "2 × 2 − 1 − 1 = 2"
+          ],
+          [
+            "Second unit",
+            "−1 × 2 + 1 = −1"
+          ],
+          [
+            "After ReLU",
+            "(2, 0)"
+          ]
+        ],
+        "caption": "The two units read the same input in parallel. Only the first passes a positive signal to the next layer.",
+        "example": "Where the bend comes from",
+        "method": "In one dimension, let a hidden unit compute h = ax + b and the next output be ch + d. Substitute h and collect terms. The entire chain has one slope and one intercept. Adding more such layers changes the coefficients but leaves the slope constant across inputs.",
+        "setup": "Now make a hinge at x = 2. Use h = max(0, x − 2) and y = 3h + 1. Evaluate on either side to see how the slope changes.",
+        "steps": [
+          "c(ax + b) + d = (ca)x + (cb + d)",
+          "x ≤ 2  →  y = 1",
+          "x > 2  →  y = 3x − 5"
+        ],
+        "takeaway": "At x = 1, 2 and 3 the outputs are 1, 1 and 4. A single straight line cannot pass through all three points. A network can combine many hinges, but that flexibility has a cost. Compare it with the linear baseline on the same held-out examples.",
+        "checks": [
+          {
+            "q": "Twelve rows have five features each. A dense layer has three units. What is the output shape?",
+            "options": [
+              "12 × 3",
+              "5 × 3",
+              "12 × 5"
+            ],
+            "a": "Multiply (12 × 5) by (5 × 3). The shared five is summed out. The weight matrix itself has shape 5 × 3."
+          },
+          {
+            "q": "Which change lets two affine layers model a kink?",
+            "options": [
+              "Insert ReLU between them",
+              "Add another bias",
+              "Double the batch size"
+            ],
+            "a": "A ReLU switches slope at zero. A bias moves a line, and batching changes how many examples run together."
+          }
+        ],
+        "layout": "fork"
+      }
     },
     {
       "topic": "Logistic regression & backprop",
@@ -166,13 +486,94 @@ const curriculum = {
       "tasks": [
         "Implement logistic regression with L1 and L2, derive the loss gradient and check it numerically.",
         "Build micrograd and a makemore baseline. Compare your gradients with autograd and diagnose a saturated activation.",
-        "Explain one backward pass and solve a SQL rolling total without notes."
+        "Explain one backward pass and trace the push and pop operations of a stack without notes."
       ],
+      "dsa": {
+        "topic": "Stacks & queues",
+        "refs": [
+          "3.1",
+          "3.2",
+          "3.3",
+          "3.4",
+          "3.7"
+        ],
+        "q": "A queue built from two stacks receives A, B, C. What sits on top after transferring everything to the empty output stack?",
+        "options": [
+          "A",
+          "C",
+          "B"
+        ],
+        "why": "Reversing the input stack restores arrival order. Move items only when output is empty. Each crosses once, giving amortized O(1) removal.",
+        "problems": [
+          "Valid Parentheses",
+          "Implement Queue using Stacks",
+          "Min Stack",
+          "Evaluate Reverse Polish Notation",
+          "Generate Parentheses"
+        ]
+      },
+      "sql": [],
       "options": [
         "Increase the bias",
         "Decrease the bias",
         "Keep the bias fixed"
-      ]
+      ],
+      "chapter": {
+        "title": "Follow the gradient",
+        "heading": "Measure the effect of one weight",
+        "intro": "A classifier produces a score z = wx + b. The sigmoid p = 1/(1 + exp(−z)) squeezes it into the open interval from zero to one. For a positive label the loss is −ln p. For a negative label it is −ln(1 − p). A confident mistake makes the chosen logarithm very negative and the loss large.",
+        "detail": "Backpropagation asks how a small change in each intermediate quantity would affect the final loss. Moving backwards, multiply the incoming derivative by the local slope. If a quantity feeds several branches, add the contributions returning along them.",
+        "figure": "A backward pass for y = 1",
+        "rows": [
+          [
+            "Forward",
+            "x = 3, w = b = 0"
+          ],
+          [
+            "Prediction",
+            "z = 0 → p = 0.5"
+          ],
+          [
+            "Score gradient",
+            "0.5 − 1 = −0.5"
+          ],
+          [
+            "Weight gradient",
+            "−0.5 × 3 = −1.5"
+          ]
+        ],
+        "caption": "The bias receives −0.5 directly. The input scales the signal that reaches the weight.",
+        "example": "Why the sigmoid derivative cancels",
+        "method": "Differentiate both terms of L = −y ln p − (1 − y) ln(1 − p). The second logarithm contributes an extra minus sign through 1 − p. Differentiating the sigmoid gives p(1 − p), which cancels the denominators below.",
+        "setup": "For one example, multiply the two slopes and then use dz/dw = x. Take a gradient step of size 0.1 from the values above.",
+        "steps": [
+          "dL/dp = −y/p + (1 − y)/(1 − p)",
+          "dL/dz = −y(1 − p) + (1 − y)p = p − y",
+          "w′ = 0 − 0.1 × (−1.5) = 0.15"
+        ],
+        "takeaway": "The bias becomes 0.05, so z rises to 0.5 and p to about 0.62. The positive example becomes less surprising. To check a hand derivative, perturb only w by ±ε and compare the loss difference divided by 2ε with −1.5. Hold all randomness fixed.",
+        "checks": [
+          {
+            "q": "With p = 0.8, y = 0 and x = −2, what is dL/dw?",
+            "options": [
+              "−1.6",
+              "0.8",
+              "1.6"
+            ],
+            "a": "The score derivative is 0.8. The negative input flips its sign and doubles its magnitude."
+          },
+          {
+            "q": "At x = 0, which parameter can change the score for this example?",
+            "options": [
+              "The bias alone",
+              "The weight alone",
+              "Neither parameter"
+            ],
+            "a": "The term wx stays zero for every weight. The derivative of the score with respect to the bias is still one."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Trees & PyTorch",
@@ -199,11 +600,92 @@ const curriculum = {
         "Write a PyTorch training loop with validation, early stopping and dropout. Compare grouped and random splits.",
         "Mock interview 1 — explain why a split changed the score and propose a fair comparison."
       ],
+      "dsa": {
+        "topic": "Monotonic stacks & list links",
+        "refs": [
+          "3.5",
+          "3.6",
+          "3.8",
+          "4.1",
+          "4.2"
+        ],
+        "q": "For temperatures 70, 68, 72, how many pending days does 72 resolve?",
+        "options": [
+          "2",
+          "1",
+          "0"
+        ],
+        "why": "Keep indices awaiting a warmer day in decreasing temperature order. Pop 68 and then 70. Each index enters and leaves at most once.",
+        "problems": [
+          "Daily Temperatures",
+          "Car Fleet",
+          "Largest Rectangle in Histogram",
+          "Reverse Linked List",
+          "Merge Two Sorted Lists"
+        ]
+      },
+      "sql": [],
       "options": [
         "72% with the grouped split",
         "98% with the row split",
         "85% by averaging both"
-      ]
+      ],
+      "chapter": {
+        "title": "Catch overfitting",
+        "heading": "Choose what must be unfamiliar",
+        "intro": "Suppose each person supplies five photos taken against the same wall. A model can associate the wall with the label. A deeper tree can isolate a rare background color, while a neural net can learn the texture itself. Both shortcuts can succeed when another photo of that wall appears in validation.",
+        "detail": "Define the deployment question before splitting. Predicting a later photo of an existing customer calls for a time boundary. Predicting for a stranger calls for disjoint people. If the intended use involves new clinics or cameras, the relevant group may be larger still.",
+        "figure": "Split by owner",
+        "rows": [
+          [
+            "Photo sets",
+            "A₁ A₂   B₁ B₂   C₁ C₂"
+          ],
+          [
+            "Train",
+            "A₁ A₂   B₁ B₂"
+          ],
+          [
+            "Validate",
+            "C₁ C₂"
+          ],
+          [
+            "Shared owners",
+            "None"
+          ]
+        ],
+        "caption": "Both photos from C test transfer to the same person. They provide less independent evidence than two new people would.",
+        "example": "How easily does a sibling leak across?",
+        "method": "Imagine independent row assignments with training probability 0.8. Condition on one particular photo being in validation. The other four photos still have independent assignments. To avoid a familiar owner, all four must miss training.",
+        "setup": "Use the complement because there are many arrangements with at least one sibling in training and only one with none.",
+        "steps": [
+          "P(no sibling in train) = 0.2⁴ = 0.0016",
+          "P(any sibling) = 1 − 0.0016",
+          "= 99.84%"
+        ],
+        "takeaway": "This measures opportunity for a shortcut, not the size of the accuracy error. Fix the grouped split before comparing tree depths or training epochs. In PyTorch switch to evaluation mode for validation so dropout stops sampling masks. Save the epoch with the best validation loss and reserve fresh people for the final estimate.",
+        "checks": [
+          {
+            "q": "Three photos per person, independent 50% training assignment. Given one validation photo, what is the chance a sibling is in training?",
+            "options": [
+              "75%",
+              "50%",
+              "25%"
+            ],
+            "a": "Both siblings miss training with probability 0.5². Subtract that from one."
+          },
+          {
+            "q": "Training loss falls for ten epochs while grouped validation loss rises. Which checkpoint deserves a closer look?",
+            "options": [
+              "The earlier validation minimum",
+              "The final epoch by default",
+              "The lowest training loss"
+            ],
+            "a": "Later epochs fit the training set more closely while transfer deteriorates. Use validation for selection and a separate test for reporting."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Boosting & vision",
@@ -230,11 +712,92 @@ const curriculum = {
         "Train a transfer learning CNN with a ResNet backbone. Track experiments and inspect five wrong predictions.",
         "Explain how a forest, a boosted ensemble and a residual network combine predictions or features."
       ],
+      "dsa": {
+        "topic": "Linked lists & cycles",
+        "refs": [
+          "4.3",
+          "4.4",
+          "4.5",
+          "4.6",
+          "4.8"
+        ],
+        "q": "On a cycle of length five, one pointer moves one step and the other moves two. How much does their relative offset change per tick?",
+        "options": [
+          "One step modulo five",
+          "Two steps modulo five",
+          "It stays fixed"
+        ],
+        "why": "The faster pointer gains one node per tick, so it eventually meets the slower pointer. The test needs only two references.",
+        "problems": [
+          "Linked List Cycle",
+          "Remove Nth Node From End of List",
+          "Linked List Cycle II",
+          "Reorder List",
+          "LRU Cache"
+        ]
+      },
+      "sql": [],
       "options": [
         "52",
         "70",
         "55"
-      ]
+      ],
+      "chapter": {
+        "title": "Learn from errors",
+        "heading": "What exactly is being added?",
+        "intro": "A random forest averages predictions from trees trained with different samples and feature choices. Averaging helps when the trees make different errors. Boosting gives each later tree a particular job determined by the current ensemble. That dependence makes the order of fitting matter.",
+        "detail": "A residual block in a vision network adds a learned transformation F(h) to a feature map h. The shortcut carries the original features forward. The two paths must have compatible shapes, sometimes requiring a projection. During training the final loss sends gradients through both paths.",
+        "figure": "Two routes through a residual block",
+        "rows": [
+          [
+            "Incoming feature",
+            "h = 5"
+          ],
+          [
+            "Shortcut",
+            "5 passes through"
+          ],
+          [
+            "Learned path",
+            "F(5) = −2"
+          ],
+          [
+            "Add paths",
+            "5 + (−2) = 3"
+          ]
+        ],
+        "caption": "The learned path can remove signal. Setting it to zero would preserve the original feature.",
+        "example": "Derive a boosting target",
+        "method": "Let f be the current prediction and y the target. Differentiate half the squared error with respect to f. The negative gradient points toward the target. A small tree approximates that direction by assigning a common correction to examples in each leaf.",
+        "setup": "Two examples share a leaf. Their targets are 12 and 18 and their predictions are 10 and 12. The least-squares constant is the mean residual because the residual deviations around that mean sum to zero.",
+        "steps": [
+          "L = (y − f)²/2  →  −dL/df = y − f",
+          "Leaf = (2 + 6)/2 = 4",
+          "Rate 0.25  →  (10, 12) + (1, 1) = (11, 13)"
+        ],
+        "takeaway": "Squared errors fall from 4 + 36 to 1 + 25. For the vision counterpart, picture sliding a filter with weights (−1, 1) along (2, 2, 7). It produces 0 then 5 using the same two weights. A residual block can learn local changes this way while retaining the input through its shortcut.",
+        "checks": [
+          {
+            "q": "Targets are 4 and 8. Both predictions are 7. What constant fits the residuals in one leaf?",
+            "options": [
+              "−1",
+              "1",
+              "6"
+            ],
+            "a": "The residuals are −3 and 1. Their mean is −1. Six would fit the original targets."
+          },
+          {
+            "q": "Why can the same convolution detect an edge in two places?",
+            "options": [
+              "It reuses weights across positions",
+              "It averages every pixel first",
+              "It trains one tree per patch"
+            ],
+            "a": "Sliding a shared filter applies the same local test at every valid position."
+          }
+        ],
+        "layout": "fork"
+      }
     },
     {
       "topic": "Thresholds & representation learning",
@@ -267,11 +830,84 @@ const curriculum = {
         "Compare SimCLR and CLIP positives. Evaluate frozen embeddings against a simple baseline and test sensitivity to augmentation.",
         "First CV review — defend a project metric, one failure and one improvement in 90 seconds."
       ],
+      "dsa": {
+        "topic": "Binary search",
+        "refs": [
+          "5.1",
+          "5.2",
+          "5.5",
+          "5.6",
+          "5.7"
+        ],
+        "q": "Find the first value ≥ 5 in [2, 5, 5, 8]. The midpoint at index 2 matches. Which boundary moves in a half-open search?",
+        "options": [
+          "Right becomes 2",
+          "Left becomes 3",
+          "Stop at 2"
+        ],
+        "why": "An earlier match could exist. Preserve index 2 as a possible answer by setting the upper boundary to 2. The first match is at index 1.",
+        "problems": [
+          "Binary Search",
+          "Search a 2D Matrix",
+          "Find Minimum in Rotated Sorted Array",
+          "Search in Rotated Sorted Array",
+          "Time Based Key-Value Store"
+        ]
+      },
+      "sql": [],
       "options": [
         "Keep the higher threshold",
         "Lower it for a net gain of 10",
         "Either choice breaks even"
-      ]
+      ],
+      "chapter": {
+        "title": "What does an error cost?",
+        "heading": "Separate the representation from the action",
+        "intro": "An encoder turns an observation into a vector. A classification head maps that vector to a score. If labeled examples are scarce, freeze a pretrained encoder and fit a simple head first. Later, compare fine-tuning on the same validation split. This isolates what adapting the representation contributes.",
+        "detail": "Now imagine the score drives a phone call. Calling an uninterested customer wastes time. Skipping an interested one loses a sale. The value of either action depends on both the probabilities and the costs. Two teams using identical predictions may rationally choose different thresholds.",
+        "figure": "At a predicted probability of 0.30",
+        "rows": [
+          [
+            "Call",
+            "70% × 2 = 1.40"
+          ],
+          [
+            "Skip",
+            "30% × 8 = 2.40"
+          ]
+        ],
+        "caption": "Calling saves one expected cost unit at this probability, assuming correct actions cost zero.",
+        "example": "Find the break-even probability",
+        "method": "Write A for false-alarm cost and M for missed-positive cost. Calling is cheaper when the chance of a negative times A is smaller than the chance of a positive times M. Move all terms containing p to one side.",
+        "setup": "With A = 2 and M = 8, solve the equality first. At the boundary the two actions tie.",
+        "steps": [
+          "(1 − p)A < pM",
+          "A < p(M + A)",
+          "p > A/(M + A) = 2/10 = 0.20"
+        ],
+        "takeaway": "This rule assumes calibrated probabilities, constant costs and enough capacity. Check calibration by grouping similar predictions and measuring the observed positive fraction. Squaring every probability preserves ranking but moves 0.30 to 0.09, reversing the decision if you reuse the cutoff.",
+        "checks": [
+          {
+            "q": "False alarms cost 3 and misses cost 9. Where do actions tie?",
+            "options": [
+              "0.25",
+              "0.75",
+              "0.50"
+            ],
+            "a": "At 0.25 both costs are 2.25. The numerator is the false-alarm cost."
+          },
+          {
+            "q": "A group of 1,000 predictions near 0.8 contains 500 positives. Which issue is visible?",
+            "options": [
+              "Overconfidence in this group",
+              "Reversed ranking everywhere",
+              "Too few encoder layers"
+            ],
+            "a": "The observed rate is 0.5. This group alone cannot establish global ranking or explain the source of the gap."
+          }
+        ],
+        "layout": "compare"
+      }
     },
     {
       "topic": "Experiments & sequences",
@@ -304,11 +940,92 @@ const curriculum = {
         "Compare a bigram model with an RNN and an LSTM. Inspect embeddings, hidden state and how BPE changes sequence length.",
         "Explain why a churn score cannot tell you who will respond to a discount."
       ],
+      "dsa": {
+        "topic": "Search on answers & recursion",
+        "refs": [
+          "5.3",
+          "5.4",
+          "5.8",
+          "6.1",
+          "6.2"
+        ],
+        "q": "A shipment fits in three days at capacity 12. What follows if order stays fixed and larger capacities are allowed?",
+        "options": [
+          "13 also works",
+          "11 must work",
+          "12 is minimal"
+        ],
+        "why": "The same packing still works with a larger capacity. Binary search the first feasible capacity using this monotonicity.",
+        "problems": [
+          "Koko Eating Bananas",
+          "Capacity to Ship Packages Within D Days",
+          "Median of Two Sorted Arrays",
+          "Invert Binary Tree",
+          "Maximum Depth of Binary Tree"
+        ]
+      },
+      "sql": [],
       "options": [
         "Check assigned users first",
         "Yes, sessions must balance",
         "Discard repeat sessions immediately"
-      ]
+      ],
+      "chapter": {
+        "title": "Respect the order",
+        "heading": "Follow a user through an experiment",
+        "intro": "Imagine assigning a discount once per customer. A returning customer sees the same offer. Counting each visit as a new independent trial gives frequent visitors more influence. The offer itself might increase visits, making the weights depend on treatment.",
+        "detail": "Define a seven-day outcome for every assigned user and allow the full window to elapse. Count a user who never returned as zero purchases if observation is complete. Compare assignment counts separately from activity. Restricting analysis to returners can select different populations in the two arms.",
+        "figure": "One assignment, many observations",
+        "rows": [
+          [
+            "Assigned",
+            "A and B receive an offer"
+          ],
+          [
+            "Visits",
+            "A · 3     B · 1"
+          ],
+          [
+            "Purchases",
+            "A · 1     B · 0"
+          ],
+          [
+            "Buyer rate",
+            "1 of 2 users"
+          ]
+        ],
+        "caption": "The same log gives one purchase per four visits. That answers a different question.",
+        "example": "Risk and response",
+        "method": "Suppose 24 of 100 assigned customers buy with the offer and 20 of 100 buy without it. With independent users, the variance of a sample proportion is p(1 − p)/n. For independent groups the two variances add when estimating a difference.",
+        "setup": "Use observed rates as estimates and take the square root to return to probability units.",
+        "steps": [
+          "Difference = 0.24 − 0.20 = 0.04",
+          "Variance ≈ (0.24 × 0.76 + 0.20 × 0.80)/100",
+          "Standard error ≈ 0.059"
+        ],
+        "takeaway": "A four-point difference is smaller than one estimated standard error. More visits by the same people cannot substitute for more independent assignments. A recurrent model might summarize visits using hₜ = tanh(Whₜ₋₁ + Uxₜ + b). That state can predict a return, but estimating how the offer changes it requires a credible comparison of treatment and control.",
+        "checks": [
+          {
+            "q": "One of three assigned customers buys twice. What is the user conversion rate?",
+            "options": [
+              "1/3",
+              "2/3",
+              "2"
+            ],
+            "a": "The outcome is whether each user bought at least once. The second order changes frequency."
+          },
+          {
+            "q": "Which information is suitable for targeting an offer at assignment time?",
+            "options": [
+              "Visits before assignment",
+              "Visits caused by the offer",
+              "The next week’s purchase"
+            ],
+            "a": "Only the prior history is available when the decision is made. Later behavior may already reflect treatment."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Forecasting & attention",
@@ -331,15 +1048,102 @@ const curriculum = {
         }
       ],
       "tasks": [
-        "Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only SQL feature.",
+        "Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only feature in Python.",
         "Implement masked self-attention and one Transformer block. Trace a small GPT training example and explain positional information.",
         "Start selective applications. Walk through a forecast and identify exactly what was known at prediction time."
       ],
+      "dsa": {
+        "topic": "Tree traversals",
+        "refs": [
+          "6.3",
+          "6.4",
+          "6.5",
+          "6.6",
+          "6.7",
+          "6.8"
+        ],
+        "q": "A root has children L and R. L has child X. With left-first BFS, which node follows L?",
+        "options": [
+          "R",
+          "X",
+          "The root again"
+        ],
+        "why": "A FIFO queue holds R before X is added. BFS uses space proportional to maximum width, while recursive DFS uses stack space proportional to height.",
+        "problems": [
+          "Same Tree",
+          "Subtree of Another Tree",
+          "Diameter of Binary Tree",
+          "Balanced Binary Tree",
+          "Binary Level Order Traversal",
+          "Binary Tree Right Side View"
+        ]
+      },
+      "sql": [],
       "options": [
         "Rebuild features as of each cutoff",
         "A time split alone is enough",
         "Shuffle the monthly totals"
-      ]
+      ],
+      "chapter": {
+        "title": "Hide the future",
+        "heading": "Rebuild the information set",
+        "intro": "A forecast has an origin when you make the decision and a horizon measuring how far ahead you predict. A value can describe Tuesday and still be unavailable on Wednesday if it arrives on Friday. Store both the event date and the availability date.",
+        "detail": "For a two-day horizon, train through Monday and predict Wednesday. Move the origin to Tuesday and predict Thursday. At each origin refit preprocessing using only available history. Compare with a simple forecast such as the last available value on exactly the same target dates.",
+        "figure": "Which keys can each query see?",
+        "rows": [
+          [
+            "Key positions",
+            "1     2     3     4"
+          ],
+          [
+            "Query 1",
+            "✓     ×     ×     ×"
+          ],
+          [
+            "Query 2",
+            "✓     ✓     ×     ×"
+          ],
+          [
+            "Query 3",
+            "✓     ✓     ✓     ×"
+          ],
+          [
+            "Query 4",
+            "✓     ✓     ✓     ✓"
+          ]
+        ],
+        "caption": "Each row predicts the next token using the current token and its past. A cross means the key receives zero attention.",
+        "example": "Calculate one masked attention row",
+        "method": "A query measures compatibility with each key by a dot product scaled by the square root of the key dimension. Softmax exponentiates these scores and divides by their sum. To exclude a key, replace its score with negative infinity before normalization. Simply setting it to zero would leave a weight numerator of one.",
+        "setup": "At query 2, suppose the first three scaled scores are 0, ln 3 and 10. The third key lies in the future. Take scalar values 4, 8 and 100.",
+        "steps": [
+          "After masking → (0, ln 3, −∞)",
+          "Weights = (1, 3, 0)/4",
+          "Output = ¼ × 4 + ¾ × 8 = 7"
+        ],
+        "takeaway": "The future value has no effect, however large its original score. But if the value at position 1 already contains a full-sequence average, the mask cannot remove that information. Audit feature construction as carefully as the attention matrix.",
+        "checks": [
+          {
+            "q": "Two visible keys have equal scores and values 6 and 10. A third key is masked. What is the output?",
+            "options": [
+              "8",
+              "16",
+              "It depends on the third value"
+            ],
+            "a": "Equal scores give equal weights of one half across the two visible keys."
+          },
+          {
+            "q": "A Monday sale is first reported Thursday. In a daily forecast, when can its amount first enter history?",
+            "options": [
+              "After Thursday’s report arrives",
+              "Monday night",
+              "Tuesday morning"
+            ],
+            "a": "The origin must follow availability. An event timestamp alone cannot reconstruct the historical information set."
+          }
+        ],
+        "layout": "mask"
+      }
     },
     {
       "topic": "Recommenders & Transformers",
@@ -366,11 +1170,98 @@ const curriculum = {
         "Fine-tune a Hugging Face Transformer. Compare full training and LoRA or PEFT on a small split with a fixed evaluation set.",
         "Explain why better rankings can coexist with poor coverage and show the bottleneck in your results."
       ],
+      "dsa": {
+        "topic": "BSTs & tree reconstruction",
+        "refs": [
+          "6.9",
+          "6.10",
+          "6.11",
+          "6.12",
+          "6.13"
+        ],
+        "q": "A binary search tree has root 5 and children 2 and 8. What is its second inorder value?",
+        "options": [
+          "5",
+          "2",
+          "8"
+        ],
+        "why": "Inorder visits left subtree, node, then right subtree. For distinct BST keys that sequence is sorted, so stop at the kth visit.",
+        "problems": [
+          "Lowest Common Ancestor of a BST",
+          "Kth Smallest Element in a BST",
+          "Construct Binary Tree from Preorder and Inorder Traversal",
+          "Binary Tree Maximum Path Sum",
+          "Serialize and Deserialize Binary Tree"
+        ]
+      },
+      "sql": [],
       "options": [
         "No, recall is capped at 60%",
         "Yes, recall can reach 100%",
         "Yes, by sorting by popularity"
-      ]
+      ],
+      "chapter": {
+        "title": "Separate retrieval from ranking",
+        "heading": "Where can an item disappear?",
+        "intro": "Imagine choosing five songs from a million. Comparing a cached vector for every song against a listener vector is much cheaper than running a large model over every listener–song pair. Retrieve a few hundred plausible songs first. Spend the expensive interactions on that shortlist.",
+        "detail": "A Transformer can form the listener vector by attending to earlier plays. Positional information lets it distinguish a new interest from an old one. For a brand-new song with no plays, an encoder of artist, genre or audio can still supply an item vector. Track new releases separately to see if that path works.",
+        "figure": "Follow relevant songs only",
+        "rows": [
+          [
+            "Held-out favorites",
+            "10"
+          ],
+          [
+            "In the shortlist",
+            "8 of 10"
+          ],
+          [
+            "In the top five",
+            "4 of 8 survivors"
+          ],
+          [
+            "End-to-end recall",
+            "4 of 10"
+          ]
+        ],
+        "caption": "The shortlist lost two favorites. Four more survived retrieval but missed the display.",
+        "example": "Factor the final recall",
+        "method": "Let R count relevant items, C count relevant candidates and H count relevant displayed items. Every hit has passed both stages. When C is positive, multiply the fraction retrieved by the fraction of survivors displayed. C cancels. If C is zero, final hits must also be zero.",
+        "setup": "Use the same listener and relevance window throughout. Contrast recall with precision, which asks how many displayed slots were useful.",
+        "steps": [
+          "H/R = (C/R) × (H/C)",
+          "0.8 × 0.5 = 0.4 recall",
+          "4 hits / 5 slots = 0.8 precision"
+        ],
+        "takeaway": "Even a perfect ordering has only five slots. Its recall ceiling here is min(8, 5)/10 = 0.5. Expanding retrieval alone cannot lift that ceiling. Across listeners also measure the fraction of the catalog ever shown. Recommending the same popular songs can achieve decent precision with poor coverage.",
+        "checks": [
+          {
+            "q": "Of 20 relevant items, 12 survive and 6 are shown. What is final recall?",
+            "options": [
+              "30%",
+              "50%",
+              "60%"
+            ],
+            "a": "Six of the original twenty appear. Half is the conditional survival rate and 60% is retrieval recall."
+          },
+          {
+            "q": "Which change can rescue an unseen song excluded from every shortlist?",
+            "options": [
+              "Add a content retrieval route",
+              "Reorder the same shortlist",
+              "Increase the ranker depth alone"
+            ],
+            "a": "A content route can admit the song before ranking. No permutation can introduce a missing item."
+          }
+        ],
+        "layout": "bars",
+        "percent": [
+          100,
+          80,
+          40,
+          40
+        ]
+      }
     },
     {
       "topic": "Generative models",
@@ -397,11 +1288,92 @@ const curriculum = {
         "Run a tiny generative experiment with fixed seeds. Document sample quality, diversity, latency and resource limits.",
         "Mock interview 2 — diagnose mode collapse and explain why a diffusion sample takes multiple steps."
       ],
+      "dsa": {
+        "topic": "Heaps & top K",
+        "refs": [
+          "7.1",
+          "7.2",
+          "7.3",
+          "7.4",
+          "4.7"
+        ],
+        "q": "Keep the largest two of 4, 9, 7 in a min-heap. What is its root?",
+        "options": [
+          "7",
+          "9",
+          "4"
+        ],
+        "why": "Evict the smallest when the size exceeds two. The root is the weakest retained candidate. A size-k heap gives O(n log k) time for k ≥ 2.",
+        "problems": [
+          "Kth Largest Element in an Array",
+          "Top K Frequent Elements",
+          "K Closest Points to Origin",
+          "Kth Smallest Element in a Sorted Matrix",
+          "Merge K Sorted Lists"
+        ]
+      },
+      "sql": [],
       "options": [
         "Poor diversity across outputs",
         "Excessive diversity",
         "A dataset that is too small for sure"
-      ]
+      ],
+      "chapter": {
+        "title": "What signal teaches the model?",
+        "heading": "Two ways to learn a distribution",
+        "intro": "A generator maps a random input to a sample. In adversarial training, a discriminator learns to assign high scores to real examples and low scores to generated ones. During a generator update, gradients pass through the discriminator to show which changes would make the sample more convincing. The discriminator’s own weights stay fixed for that update.",
+        "detail": "That feedback changes as both networks learn. A generator may discover one convincing pattern and reuse it across many inputs. Test a fixed set of random seeds over training and compare category frequencies with real data. A set of individually sharp images can still miss entire categories.",
+        "figure": "One diffusion training pair",
+        "rows": [
+          [
+            "Clean value",
+            "x₀ = 2"
+          ],
+          [
+            "Signal part",
+            "0.8 × 2 = 1.6"
+          ],
+          [
+            "Noise part",
+            "0.6 × (−1) = −0.6"
+          ],
+          [
+            "Noisy input",
+            "xₜ = 1.0"
+          ]
+        ],
+        "caption": "Training knows the sampled noise −1. The network sees the noisy input and the noise level.",
+        "example": "Undo one corruption",
+        "method": "Write xₜ = a x₀ + b ε with independent standard normal noise ε. A common schedule uses a² + b² = 1 to keep the variance at one for standardized data. At each training step, sample a noise level and minimize the squared difference between predicted and sampled noise.",
+        "setup": "Subtract the estimated noise contribution and divide by a when a is positive. Suppose the model predicts −0.8 for the example above.",
+        "steps": [
+          "x̂₀ = (xₜ − b ε̂)/a",
+          "= (1 + 0.48)/0.8 = 1.85",
+          "Squared noise error = (−0.8 + 1)² = 0.04"
+        ],
+        "takeaway": "The reconstruction misses by 0.15. An error in noise is amplified by b/a when little signal remains. A typical sampler starts near pure noise and repeatedly updates a less noisy state, revising its estimate at each level. The training corruption is known exactly, while generation has to infer a plausible path.",
+        "checks": [
+          {
+            "q": "With a = 0.8, b = 0.6, xₜ = 2 and estimated noise 2, what clean value is implied?",
+            "options": [
+              "1",
+              "4",
+              "0.8"
+            ],
+            "a": "Subtract 1.2 from 2 and divide the remaining 0.8 by 0.8."
+          },
+          {
+            "q": "Which evaluation best exposes missing categories?",
+            "options": [
+              "Compare category counts over random draws with real counts",
+              "Inspect one favorite image",
+              "Report only sampling latency"
+            ],
+            "a": "Random draws reveal frequency and coverage. Selecting the best image hides how often other patterns occur."
+          }
+        ],
+        "layout": "fork"
+      }
     },
     {
       "topic": "RAG & alignment",
@@ -428,42 +1400,210 @@ const curriculum = {
         "Compare retrieval and generation errors. Explain SFT, a reward model and RLHF. Choose a capstone dataset and check access.",
         "Defend when to use RAG, LoRA or neither against a cheaper baseline."
       ],
+      "dsa": {
+        "topic": "Scheduling & intervals",
+        "refs": [
+          "7.5",
+          "7.6",
+          "10.4",
+          "10.5",
+          "10.6",
+          "10.7"
+        ],
+        "q": "Meetings occupy [1,3) and [3,5). How many rooms suffice?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "why": "The first interval excludes its end. Release the room before processing a start at the same time. A heap can track the earliest ending meeting.",
+        "problems": [
+          "Task Scheduler",
+          "Find Median from Data Stream",
+          "Insert Interval",
+          "Merge Intervals",
+          "Meeting Rooms",
+          "Meeting Rooms II"
+        ]
+      },
+      "sql": [],
       "options": [
         "Retrieval recall and chunking",
         "Generation temperature alone",
         "Model size alone"
-      ]
+      ],
+      "chapter": {
+        "title": "Locate a wrong answer",
+        "heading": "Trace a claim to its source",
+        "intro": "Suppose a course assistant says a lab is due on Monday after the deadline moved to Friday. Find the dated announcement first. If it never entered the index, a better prompt has no fresh evidence to use. If it was indexed, inspect the exact excerpts that survived ranking and context truncation.",
+        "detail": "When the correct excerpt reaches the model, test whether the answer follows it. Give the same question with the correct excerpt alone, then add a conflicting older announcement. A change points to a source selection problem. Include questions with no supporting passage to test whether the assistant can acknowledge uncertainty.",
+        "figure": "Audit a set of questions",
+        "rows": [
+          [
+            "Answerable",
+            "50 questions"
+          ],
+          [
+            "Evidence supplied",
+            "40 questions"
+          ],
+          [
+            "Supported answers",
+            "32 of those 40"
+          ],
+          [
+            "Needs investigation",
+            "10 retrieval gaps + 8 answer failures"
+          ]
+        ],
+        "caption": "Count an answer as supported only if its cited text actually justifies the claim.",
+        "example": "When is adaptation worth it?",
+        "method": "Retrieval can refresh changing facts without retraining. For a persistent formatting problem, compare a clear example in the prompt with a small trained adapter. LoRA freezes a weight matrix and represents its update as a product of two narrow matrices. Preference feedback can teach which of two responses people favor, but preference alone cannot verify a deadline.",
+        "setup": "For a 512 × 512 layer, let the update be BA with B of shape 512 × 8 and A of shape 8 × 512. Count the trainable entries, ignoring biases.",
+        "steps": [
+          "Full update = 512² = 262,144",
+          "Adapter = 512 × 8 + 8 × 512 = 8,192",
+          "Trainable share = 1/32 ≈ 3.13%"
+        ],
+        "takeaway": "The product has rank at most eight, so the saving constrains which changes can be expressed. The base weights still occupy memory. Evaluate the adapter against the prompt baseline on held-out questions, keeping retrieved passages fixed so that improvements can be attributed to the change.",
+        "checks": [
+          {
+            "q": "Of 80 questions, 60 receive evidence and 45 get supported answers. What is success given evidence?",
+            "options": [
+              "75%",
+              "56.25%",
+              "25%"
+            ],
+            "a": "Conditioning leaves 60 cases. Divide 45 by 60. Dividing by 80 gives end-to-end success."
+          },
+          {
+            "q": "A fresh policy exists only in an unpublished draft outside the index. What should the team check first?",
+            "options": [
+              "Whether an approved source can be indexed",
+              "Whether to double adapter rank",
+              "Whether to sample longer answers"
+            ],
+            "a": "Resolve source availability and approval first. More model capacity cannot establish which policy is current."
+          }
+        ],
+        "layout": "bars",
+        "percent": [
+          100,
+          80,
+          64,
+          36
+        ]
+      }
     },
     {
       "topic": "Data pipelines",
       "title": "Make a retry safe",
       "idea": "A pipeline is idempotent when rerunning it on the same input produces the same target state. A retry can happen after data was written but before success was recorded. Define a record key, write into staging and replace or merge the intended partition. Verify both counts and values.",
-      "q": "A job writes Monday’s 500 events twice. Both copies have different ingestion timestamps. Will DISTINCT on all columns fix it?",
+      "q": "A job writes Monday’s 500 events twice. Both copies have different ingestion timestamps. Will dropping identical rows fix it?",
       "a": "No. The timestamps make the rows different. Deduplicate using the source event identifier and a deterministic rule for revisions. Check totals after a replay.",
       "links": [
         {
-          "type": "Watch",
-          "author": "Harvard CS50 SQL",
-          "label": "Optimizing · indexes and query plans",
-          "url": "https://cs50.harvard.edu/sql/weeks/5/"
+          "type": "Read",
+          "author": "Apache Airflow",
+          "label": "DAG runs and retries",
+          "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
         },
         {
           "type": "Read",
-          "author": "DuckDB",
-          "label": "Window functions · row_number and lag",
-          "url": "https://duckdb.org/docs/stable/sql/functions/window_functions"
+          "author": "Apache Spark",
+          "label": "DataFrames · group and aggregate",
+          "url": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html"
         }
       ],
       "tasks": [
         "Build an API to DuckDB or Postgres pipeline with Airflow, dbt tests, backfills and a reproducible snapshot.",
-        "Compare a Pandas transform with Spark partitions and shuffles. Inspect SQL EXPLAIN and outline a cloud storage and compute budget.",
+        "Compare a Pandas transform with Spark partitions and shuffles. Inspect the Spark execution plan and outline a cloud storage and compute budget.",
         "Demonstrate a safe rerun and debug a late-arriving record without double counting it."
       ],
+      "dsa": {
+        "topic": "Greedy decisions",
+        "refs": [
+          "10.1",
+          "10.2",
+          "10.3",
+          "10.8"
+        ],
+        "q": "To fit the most non-overlapping meetings, which compatible interval do you take next?",
+        "options": [
+          "Earliest finish",
+          "Longest duration",
+          "Latest start"
+        ],
+        "why": "Replacing the first meeting of an optimal schedule with one finishing earlier leaves room for every later choice. Repeat on the remaining intervals.",
+        "problems": [
+          "Maximum Subarray",
+          "Jump Game",
+          "Jump Game II",
+          "Non-overlapping Intervals"
+        ]
+      },
+      "sql": [],
       "options": [
         "No, deduplicate on event ID",
-        "Yes, DISTINCT removes both copies",
+        "Yes, both copies are identical",
         "Only sort by ingestion time"
-      ]
+      ],
+      "chapter": {
+        "title": "Make a retry safe",
+        "heading": "Separate the event from its delivery",
+        "intro": "An order can reach a pipeline twice because the first acknowledgement went missing. Give the event a stable business key such as source plus order ID. An ingestion timestamp tells you when a delivery arrived. Including it in the key would make each retry look new.",
+        "detail": "Stage the input before publishing. Resolve multiple versions of the same key with a documented source sequence. If two versions tie and disagree, isolate the conflict. Publish the reconciled state in one transaction so readers cannot observe a partly replaced day.",
+        "figure": "Replay a daily load",
+        "rows": [
+          [
+            "Existing",
+            "A · 12     B · 8"
+          ],
+          [
+            "Incoming",
+            "B · 8     C · 5"
+          ],
+          [
+            "After merge",
+            "A · 12     B · 8     C · 5"
+          ],
+          [
+            "After replay",
+            "A · 12     B · 8     C · 5"
+          ]
+        ],
+        "caption": "A partial delivery omits A. Replacing the whole partition with this input would erase a valid record.",
+        "example": "Prove the retry property by key",
+        "method": "Call the merge F and the current table S. For each key, keep the record with the largest source version across the table and incoming batch D. Repeating an identical candidate cannot change a maximum. Unmentioned keys keep their previous values.",
+        "setup": "Compare that rule with appending both incoming rows. The incoming amounts sum to 13, including a repeat of B.",
+        "steps": [
+          "Append twice = 20 + 13 + 13 = 46",
+          "Merge twice = 12 + 8 + 5 = 25",
+          "F(F(S, D), D) = F(S, D)"
+        ],
+        "takeaway": "A later correction changing B to 9 at a higher version should bring the total to 26. Replay the old batch after the correction to test stale delivery. Compare versions and per-key amounts as well as row counts. A count of three would miss a stale overwrite.",
+        "checks": [
+          {
+            "q": "A newer B worth 9 arrives twice after the merge. What should the total be?",
+            "options": [
+              "26",
+              "34",
+              "43"
+            ],
+            "a": "Replace the old 8 once. The repeated version makes no further change."
+          },
+          {
+            "q": "When is replacing a whole daily partition appropriate?",
+            "options": [
+              "The staged day is complete and verified",
+              "Only changed records arrived",
+              "The latest file has a new name"
+            ],
+            "a": "Replacement discards missing records. A complete snapshot provides the full intended state."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Serving & monitoring",
@@ -490,11 +1630,92 @@ const curriculum = {
         "Finish a one-page capstone proposal with a user, action, baseline, architecture, success metric and fallback.",
         "Demo a broken request and a monitoring alert. Explain the cost of a false alarm."
       ],
+      "dsa": {
+        "topic": "Graph traversal",
+        "refs": [
+          "8.1",
+          "8.2",
+          "8.3",
+          "8.4",
+          "8.5"
+        ],
+        "q": "In an unweighted graph, when should BFS mark a node seen to prevent duplicate queue entries?",
+        "options": [
+          "When enqueuing",
+          "After all neighbors finish",
+          "Only at the final level"
+        ],
+        "why": "Marking on discovery prevents two parents from scheduling the same node. With adjacency lists each vertex and edge is examined O(1) times.",
+        "problems": [
+          "Number of Islands",
+          "Max Area of Island",
+          "Clone Graph",
+          "Pacific Atlantic Water Flow",
+          "Surrounded Regions"
+        ]
+      },
+      "sql": [],
       "options": [
         "Input quantiles by client version",
         "Request latency",
         "Server error counts"
-      ]
+      ],
+      "chapter": {
+        "title": "Test beyond uptime",
+        "heading": "Observe the path from input to outcome",
+        "intro": "A service can accept a number in the wrong unit because its type and range are technically valid. Write a contract that records the unit, typical range and time of observation for each important feature. Keep a few known requests with expected transformations and run them when a new client launches.",
+        "detail": "Separate fast signals from slow ones. Missing fields, extreme values and score distributions are available at prediction time. Correctness may require waiting weeks. Join outcomes back to the original prediction and version once the outcome window closes. Comparing incomplete recent labels with mature historical ones can manufacture a decline.",
+        "figure": "Follow one price",
+        "rows": [
+          [
+            "Client sends",
+            "2,500 cents"
+          ],
+          [
+            "Contract expects",
+            "25 dollars"
+          ],
+          [
+            "Missing conversion",
+            "Model receives 2,500"
+          ],
+          [
+            "Observed effect",
+            "Price feature grows 100×"
+          ]
+        ],
+        "caption": "A successful response only shows that the request completed. A known example can reveal the wrong scale immediately.",
+        "example": "Can a global metric hide a failure?",
+        "method": "Imagine an established client sends 990 requests with an average price of 20 dollars. Ten requests from a new client each represent 20 dollars but arrive as 2,000. The overall mean weights each segment by traffic share.",
+        "setup": "Calculate the mean, then think about the median if all 990 established requests equal 20.",
+        "steps": [
+          "Established sum = 990 × 20 = 19,800",
+          "New sum = 10 × 2,000 = 20,000",
+          "Overall mean = 39,800/1,000 = 39.8"
+        ],
+        "takeaway": "The median stays at 20. The global mean flags a change but understates the hundredfold error in the new segment. Inspect volume and units by client, correct the conversion and replay known inputs. Reserve expensive alerts for persistent or consequential failures to avoid interrupting the team for ordinary noise.",
+        "checks": [
+          {
+            "q": "Ninety prices are 10 and ten are 100. What is the combined mean?",
+            "options": [
+              "19",
+              "55",
+              "10"
+            ],
+            "a": "The weighted sum is 900 + 1,000. Divide by 100 requests. The two clients have unequal volumes."
+          },
+          {
+            "q": "Outcomes take 30 days. Which check can verify today’s conversion logic?",
+            "options": [
+              "Pass a known price through preprocessing",
+              "Score today’s final accuracy",
+              "Count only today’s positive labels"
+            ],
+            "a": "A known input has an immediate expected transformation. The outcome window for today’s predictions is still open."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Capstone",
@@ -521,11 +1742,92 @@ const curriculum = {
         "Write acceptance tests and draw the architecture. If personal study logs are too small, switch to a suitable public dataset.",
         "Explain which decision changes, how you measure success and what would make you abandon the model."
       ],
+      "dsa": {
+        "topic": "Dependencies & paths",
+        "refs": [
+          "8.6",
+          "8.7",
+          "8.8",
+          "8.9",
+          "8.10"
+        ],
+        "q": "Unprocessed vertices remain but none has indegree zero. What blocks a topological ordering?",
+        "options": [
+          "A directed cycle",
+          "A disconnected graph alone",
+          "A vertex with many outgoing edges"
+        ],
+        "why": "Following remaining incoming edges must eventually revisit a vertex. Process zero-indegree vertices and decrement their successors to detect this condition.",
+        "problems": [
+          "Course Schedule",
+          "Course Schedule II",
+          "Graph Valid Tree",
+          "Word Ladder",
+          "Reconstruct Itinerary"
+        ]
+      },
+      "sql": [],
       "options": [
         "No, unreviewed outcomes are missing",
         "Yes, if the log is large",
         "Yes, if historical accuracy is high"
-      ]
+      ],
+      "chapter": {
+        "title": "Make the baseline hard to beat",
+        "heading": "Define the decision before the score",
+        "intro": "A study planner has ten minutes to choose cards for tomorrow’s review. List the eligible cards, the time each consumes and the delayed outcome you want. Maximizing today’s correct answers rewards picking easy cards. Maximizing how many previously shaky facts remain available next week may lead to a different queue.",
+        "detail": "Start with the oldest overdue card first. This rule uses information available at decision time and needs no training. Give a learned policy exactly the same candidates and time limit. If a candidate takes twice as long, the policy must account for the other reviews it displaces.",
+        "figure": "Spend six minutes",
+        "rows": [
+          [
+            "Card A",
+            "4 min · expected gain 0.6"
+          ],
+          [
+            "Card B",
+            "3 min · expected gain 0.4"
+          ],
+          [
+            "Card C",
+            "3 min · expected gain 0.4"
+          ],
+          [
+            "Best contenders",
+            "A alone or B and C together"
+          ]
+        ],
+        "caption": "Gain means the estimated increase in the probability of delayed recall due to reviewing a card now.",
+        "example": "Compare schedules under one budget",
+        "method": "Assume distinct facts and no interference between reviews. By linearity of expectation, adding the probability gains gives the expected number of additional facts recalled. A high individual gain can still waste the last two minutes.",
+        "setup": "List feasible combinations. A plus either other card takes seven minutes. B and C fit exactly.",
+        "steps": [
+          "Gain(A) = 0.6",
+          "Gain(B + C) = 0.4 + 0.4 = 0.8",
+          "Estimated advantage = 0.2 facts"
+        ],
+        "takeaway": "The gains are assumptions. Logs from the old policy rarely reveal what would have happened to a skipped card. Test the policies by randomly assigning learners, keeping the time budget fixed and administering a common delayed probe that includes skipped items. Record time spent to catch a supposed gain bought with extra work.",
+        "checks": [
+          {
+            "q": "The budget shrinks to four minutes. Using the same gains, which set wins?",
+            "options": [
+              "A alone",
+              "B and C",
+              "B alone"
+            ],
+            "a": "The pair takes six minutes. Among feasible single cards, A has the largest expected gain."
+          },
+          {
+            "q": "Which outcome reduces bias from the planner choosing easy cards?",
+            "options": [
+              "A shared delayed test across eligible facts",
+              "Accuracy only on selected cards",
+              "The number of taps"
+            ],
+            "a": "Both groups face a comparable test even when the policies choose different cards."
+          }
+        ],
+        "layout": "compare"
+      }
     },
     {
       "topic": "Capstone",
@@ -558,11 +1860,92 @@ const curriculum = {
         "Run unit and integration tests. Audit leakage, subgroup errors, uncertainty and one realistic failure case.",
         "Mock interview 3 — reproduce an error live and defend the next experiment."
       ],
+      "dsa": {
+        "topic": "Dynamic programming · states",
+        "refs": [
+          "9.1",
+          "9.2",
+          "9.3",
+          "9.4",
+          "9.7"
+        ],
+        "q": "For houses worth 2, 7, 9, what can you collect without taking adjacent houses?",
+        "options": [
+          "11",
+          "16",
+          "9"
+        ],
+        "why": "At each house compare skipping it with taking its value plus the best total two positions back. The running optima are 2, 7, 11.",
+        "problems": [
+          "Climbing Stairs",
+          "Min Cost Climbing Stairs",
+          "House Robber",
+          "House Robber II",
+          "Decode Ways"
+        ]
+      },
+      "sql": [],
       "options": [
         "Held-out labels affected feature selection",
         "Nothing, cross-validation fixes it",
         "The number of folds leaked"
-      ]
+      ],
+      "chapter": {
+        "title": "Try to break your result",
+        "heading": "Recreate a prediction in the past",
+        "intro": "Take one failed prediction and reconstruct the exact row the model could have seen. For each field, record its source, event time and publication time. A support ticket opened on Monday may acquire a resolution code on Friday. A current export can silently attach Friday’s answer to Monday’s decision.",
+        "detail": "There is a second route for leakage. A transformation can learn about validation cases before scoring them. Fit every learned step inside each training fold, including imputation, scaling and feature selection. Apply those fitted values unchanged to its validation fold. Repeat the whole fit when the fold changes.",
+        "figure": "One validation fold",
+        "rows": [
+          [
+            "Training values",
+            "2 and 4"
+          ],
+          [
+            "Training mean",
+            "3"
+          ],
+          [
+            "Validation value",
+            "12"
+          ],
+          [
+            "Centered value",
+            "12 − 3 = 9"
+          ]
+        ],
+        "caption": "A future observation should have no vote in estimating the earlier center.",
+        "example": "Measure how much the result moves",
+        "method": "If you center the combined data, the mean becomes six. The validation point now looks closer to the center. This does not guarantee a better score, but it changes the experiment. Feature selection using validation labels creates an even more direct route from answers to model design.",
+        "setup": "Compute the two distances. Then compare a full model with a version that removes the suspect feature while holding the split, seed and metric fixed.",
+        "steps": [
+          "Combined mean = (2 + 4 + 12)/3 = 6",
+          "Leaky distance = 12 − 6 = 6",
+          "Honest distance = 12 − 3 = 9"
+        ],
+        "takeaway": "A large drop after removal tells you where to investigate. Confirm the timing from source records before calling it leakage. Save the failing row, preprocessing parameters and model version for reproduction. If a reported segment has one error in five cases, a single additional error changes its rate by twenty points.",
+        "checks": [
+          {
+            "q": "Train on 1, 3 and 5. Center a held-out 11 using the fitted mean. What remains?",
+            "options": [
+              "8",
+              "6",
+              "11"
+            ],
+            "a": "The training mean is 3. Including 11 in the fit would produce a mean of 5."
+          },
+          {
+            "q": "Which experiment isolates a suspected feature’s contribution?",
+            "options": [
+              "Remove only that feature on fixed folds",
+              "Change the feature and test period together",
+              "Select columns on all labels first"
+            ],
+            "a": "Fixed folds hold the evaluation population steady. Refit the remaining steps inside each training fold."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Capstone",
@@ -589,11 +1972,92 @@ const curriculum = {
         "Run the documented setup from a clean environment. Add measured results and limitations to the CV and portfolio.",
         "Present the project in five minutes and answer a challenge about cost, reliability or evaluation."
       ],
+      "dsa": {
+        "topic": "Dynamic programming · transitions",
+        "refs": [
+          "9.8",
+          "9.9",
+          "9.10",
+          "9.11",
+          "9.12"
+        ],
+        "q": "In 0/1 knapsack with one item of weight 3, why visit capacities from high to low?",
+        "options": [
+          "To prevent using the item twice",
+          "To sort the items",
+          "To allow unlimited copies"
+        ],
+        "why": "At capacity 6 you must read the old state at 3. Updating 3 first could make a single item appear usable twice.",
+        "problems": [
+          "Maximum Product Subarray",
+          "Coin Change",
+          "Word Break",
+          "Unique Paths",
+          "Partition Equal Subset Sum"
+        ]
+      },
+      "sql": [],
       "options": [
         "Keep the baseline and address latency",
         "Ship on validation alone",
         "Ignore response time for small gains"
-      ]
+      ],
+      "chapter": {
+        "title": "Decide when to roll back",
+        "heading": "Turn a launch goal into a rule",
+        "intro": "A model can improve average quality while making the slowest requests unusable. Define a useful quality gain, a latency limit and a failure budget before opening the final report. State whether each is mandatory. A hard constraint rules out a release even when another metric improves.",
+        "detail": "Use a percentile to describe the tail. With the nearest-rank convention, sort response times and take position ceil(0.95 × n) for p95. Measure under representative load and report sample size. A small pilot may miss rare failures, so keep watching during rollout.",
+        "figure": "A staged release",
+        "rows": [
+          [
+            "Offline gate",
+            "Gain ≥ 2 points"
+          ],
+          [
+            "Load test",
+            "p95 ≤ 250 ms"
+          ],
+          [
+            "Pilot",
+            "5% of eligible traffic"
+          ],
+          [
+            "Decision",
+            "Expand or restore the prior version"
+          ]
+        ],
+        "caption": "Each gate must pass. The pilot limits exposure while collecting evidence under real traffic.",
+        "example": "Read the tail by hand",
+        "method": "Suppose quality rises from 70% to 73%. Of 100 sorted requests, 94 finish in 180 ms and six take 500 ms. The average sounds reassuring. Locate the first slow request and compare its position with the required percentile.",
+        "setup": "The quality gain is three percentage points. Compute the weighted mean and then read rank 95 directly.",
+        "steps": [
+          "Mean = (94 × 180 + 6 × 500)/100",
+          "= 199.2 ms",
+          "p95 = time at rank 95 = 500 ms"
+        ],
+        "takeaway": "Hold the launch. If this happens during a pilot, route requests back to the saved model, preprocessing and feature schema together. Replay a known request and verify latency and output before declaring recovery. Profile the slow segment and repeat the same load test after the fix.",
+        "checks": [
+          {
+            "q": "With 96 requests at 180 ms and four at 500 ms, what is nearest-rank p95?",
+            "options": [
+              "180 ms",
+              "500 ms",
+              "192.8 ms"
+            ],
+            "a": "Rank 95 is inside the first 96 observations. The slowest four still matter for stricter tail limits."
+          },
+          {
+            "q": "A previous model expects an older feature order. What should rollback restore?",
+            "options": [
+              "The compatible model and transformation together",
+              "Only the weights",
+              "Only the dashboard threshold"
+            ],
+            "a": "Reordered inputs can change predictions even when dimensions match. Check a known output after restoring the pair."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Interviews",
@@ -619,6 +2083,24 @@ const curriculum = {
           "author": "UC Berkeley",
           "label": "Interview preparation · build a practice routine",
           "url": "https://career.berkeley.edu/prepare-for-success/interviewing/interview-preparation/"
+        },
+        {
+          "type": "Read",
+          "author": "Harvard CS50 SQL",
+          "label": "Querying · filtering and aggregate functions",
+          "url": "https://cs50.harvard.edu/sql/notes/0/"
+        },
+        {
+          "type": "Watch",
+          "author": "Harvard CS50 SQL",
+          "label": "Relating · keys and joins",
+          "url": "https://cs50.harvard.edu/sql/weeks/1/"
+        },
+        {
+          "type": "Read",
+          "author": "PostgreSQL",
+          "label": "Window functions · compare grouping with partitioning",
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
         }
       ],
       "tasks": [
@@ -626,11 +2108,89 @@ const curriculum = {
         "Prepare eight STAR stories from week logs, tailor the CV to two roles and track ten relevant applications with follow-up dates.",
         "Mock interview 4 — clarify a vague metric, state assumptions and give a recommendation under time pressure."
       ],
+      "dsa": {
+        "topic": "Timed mock · strings",
+        "refs": [
+          "9.5",
+          "9.6"
+        ],
+        "q": "For the palindrome abba, which center must a center-expansion method try?",
+        "options": [
+          "Between the two b characters",
+          "Only the first b",
+          "Only the last a"
+        ],
+        "why": "Even-length palindromes center on gaps. Try both characters and gaps. Each center may expand O(n) times, giving O(n²) worst-case time.",
+        "problems": [
+          "Longest Palindromic Substring",
+          "Palindromic Substrings"
+        ]
+      },
+      "sql": [
+        "Join orders (A,60) and (B,25) to three items for A and none for B. Return two orders, three items and total revenue of 85.",
+        "Generate a seven-day calendar including missing sales dates. Contrast a seven-row rolling sum with a seven-day range on sparse data."
+      ],
       "options": [
         "Compare both at 50 first",
         "A definitely wins",
         "B definitely wins"
-      ]
+      ],
+      "chapter": {
+        "title": "Make a defensible decision",
+        "heading": "Translate a queue into a metric",
+        "intro": "A review team can handle four cases before lunch. Ask whether each case consumes the same time and whether every successful review has the same value. With equal costs and benefits, maximizing the expected number of relevant cases is a natural objective. Rank by calibrated probability and take the first four.",
+        "detail": "Why does this work? Imagine a chosen case with probability 0.3 and an excluded one with probability 0.7. Swapping them increases expected hits by 0.4 without using more slots. Repeat until no improving swap exists. If durations differ, a swap can violate the time budget.",
+        "figure": "Read down a ranked list",
+        "rows": [
+          [
+            "First two",
+            "Hit · Hit"
+          ],
+          [
+            "Next two",
+            "Miss · Hit"
+          ],
+          [
+            "Cutoff",
+            "4 reviews used"
+          ],
+          [
+            "Waiting",
+            "Hit · Miss"
+          ]
+        ],
+        "caption": "The fifth case matters for recall, but the team cannot use it before lunch.",
+        "example": "Explain what a slot is worth",
+        "method": "Precision at k divides hits in the first k positions by k. Recall at k divides those same hits by the total number of relevant cases in the pool. You need labels beyond the cutoff to know that second denominator.",
+        "setup": "There are four positives in the six cases. At four slots the two metrics coincide by accident. Expand capacity by one to see them diverge.",
+        "steps": [
+          "Precision@4 = 3/4 = 75%",
+          "Precision@5 = 4/5 = 80%",
+          "Recall@5 = 4/4 = 100%"
+        ],
+        "takeaway": "For unequal benefits, compare expected value. A 40% chance of recovering 100 yields 40 in expectation, ahead of a 90% chance of recovering 20. State the assumed review cost and a reproducible tie rule. If only reviewed cases have labels, propose sampling outside the queue to estimate missed positives.",
+        "checks": [
+          {
+            "q": "Five reviewed cases contain two hits. There are ten positives overall. What is recall at five?",
+            "options": [
+              "20%",
+              "40%",
+              "50%"
+            ],
+            "a": "Two hits out of ten possible positives give 20%. Two out of five measures precision."
+          },
+          {
+            "q": "One slot remains and costs are equal. Which case has greater expected recovery?",
+            "options": [
+              "0.5 chance of 80",
+              "0.9 chance of 40",
+              "They tie"
+            ],
+            "a": "Expected recoveries are 40 and 36. Probability alone ignores the amount at stake."
+          }
+        ],
+        "layout": "flow"
+      }
     },
     {
       "topic": "Employment",
@@ -650,6 +2210,18 @@ const curriculum = {
           "author": "Google ML",
           "label": "Recommendation re-ranking · explain competing objectives",
           "url": "https://developers.google.com/machine-learning/recommendation/dnn/re-ranking"
+        },
+        {
+          "type": "Watch",
+          "author": "Harvard CS50 SQL",
+          "label": "Optimizing · indexes and query plans",
+          "url": "https://cs50.harvard.edu/sql/weeks/5/"
+        },
+        {
+          "type": "Read",
+          "author": "DuckDB",
+          "label": "Window functions · row_number and lag",
+          "url": "https://duckdb.org/docs/stable/sql/functions/window_functions"
         }
       ],
       "tasks": [
@@ -657,12 +2229,97 @@ const curriculum = {
         "Review application conversion by stage, send appropriate follow-ups and plan the next ten applications. Prepare an offer comparison sheet.",
         "Final mock — solve an unseen SQL case, explain one gradient and defend an end-to-end deployment after a delay."
       ],
+      "dsa": {
+        "topic": "Final mock · sequences",
+        "refs": [
+          "9.13"
+        ],
+        "q": "For [3, 1, 2, 2, 4], how long is a strictly increasing subsequence of maximum length?",
+        "options": [
+          "3",
+          "4",
+          "5"
+        ],
+        "why": "One answer is 1, 2, 4. A repeated 2 replaces the first tail ≥ 2 instead of extending the sequence. Binary search over tails gives O(n log n) time.",
+        "problems": [
+          "Longest Increasing Subsequence"
+        ]
+      },
+      "sql": [
+        "Deduplicate event revisions using row_number ordered by update time and source sequence. Replay a partition and verify identical totals.",
+        "Solve a timed funnel case where events must occur in order within 24 hours. Explain how you handle a second signup."
+      ],
       "options": [
         "No, only recall was measured",
         "Yes, revenue rose 20%",
         "Yes, revenue rose 12%"
-      ]
+      ],
+      "chapter": {
+        "title": "Tell the whole story",
+        "heading": "Connect a technical result to a decision",
+        "intro": "Suppose your recommender retrieved more relevant items in a historical replay. A hiring manager wants to know what you personally changed and what a customer experienced. Keep a chain of evidence from the original constraint through your intervention to the measured outcome. Stop the claim where observation ends.",
+        "detail": "Name the evaluation unit and the cutoff. Pooled recall gives more weight to users with many relevant items. Averaging one recall per user weights users equally if each has at least one relevant item. State the convention for empty histories. A metric without these details is hard to reproduce.",
+        "figure": "A claim with a boundary",
+        "rows": [
+          [
+            "Constraint",
+            "Ten slots per visit"
+          ],
+          [
+            "Change",
+            "Add a content candidate source"
+          ],
+          [
+            "Replay",
+            "60 → 72 hits per 100 positives"
+          ],
+          [
+            "Unknown",
+            "Effect on purchases"
+          ]
+        ],
+        "caption": "Use the same held-out users, relevance labels and display budget in both runs.",
+        "example": "Write the result in two units",
+        "method": "Imagine two users with 90 and 10 relevant items over many visits. Across those visits the new system finds 72 for the first and none for the second. The pooled result sounds impressive while one user gets no useful coverage.",
+        "setup": "Compute the pooled and equal-user metrics. Then compare pooled recall against the earlier 60% baseline.",
+        "steps": [
+          "Pooled = (72 + 0)/(90 + 10) = 72%",
+          "Equal-user = (72/90 + 0/10)/2 = 40%",
+          "Relative lift = (72 − 60)/60 = 20%"
+        ],
+        "takeaway": "A defensible summary is “I added content retrieval and raised pooled offline recall by 12 percentage points at a fixed display budget. One low-history user received no hits.” Next, inspect a larger low-history cohort and run a randomized user test tracking purchases and latency. Define the result that would halt rollout before seeing it.",
+        "checks": [
+          {
+            "q": "Offline accuracy moves from 80% to 84%. What is the relative increase?",
+            "options": [
+              "5%",
+              "4%",
+              "20%"
+            ],
+            "a": "The four-point gain divided by the original 80 gives 5%. The relative reduction in error would be 20%."
+          },
+          {
+            "q": "Which evidence would support a claim about incremental purchases?",
+            "options": [
+              "A well-run randomized comparison of purchase rates",
+              "A larger offline recall gain",
+              "A screenshot of good results"
+            ],
+            "a": "Random assignment creates a comparison for the purchase outcome. Report uncertainty and the observation window alongside the estimate."
+          }
+        ],
+        "layout": "flow"
+      }
     }
   ],
-  "progress": "# Progress Tracker\n\n20 weeks · 40 hours each. Repeat the final task on a fresh example after 48 hours.\n\n## Data foundations\n\n### Week 1 — Python & SQL\n- [ ] Read a CSV with Python, handle missing IDs and test the counts against SQL SELECT, WHERE and GROUP BY.\n- [ ] Set up Git and a virtual environment. Commit a reproducible script with three unit tests and a README.\n- [ ] Explain the difference between rows and customers on a new table without running a query.\n\n### Week 2 — NumPy & Pandas\n- [ ] Clean types, duplicates, missing values and outliers in Pandas. Reshape and merge two tables with validated keys.\n- [ ] Compare NumPy broadcasting to a loop. Build a Matrix class with tests and solve a SQL LEFT JOIN with NULLs.\n- [ ] Interview drill — diagnose an inflated invoice total and describe the test that catches it.\n\n### Week 3 — Product analytics\n- [ ] Build a SQL funnel and retention cohorts with CTEs, CASE and window functions. Define a lifetime value proxy with a fixed horizon.\n- [ ] Publish the analytics case with Pandas EDA, two charts, a dashboard and a one-page recommendation.\n- [ ] Defend a denominator and give two explanations for the same revenue drop.\n\n## Classical ML and neural networks\n\n### Week 4 — Linear models & neural nets\n- [ ] Linear regression from scratch in NumPy (normal equations + GD), verified vs sklearn\n- [ ] Draw a dense layer, check tensor shapes and compare a two-layer network with and without ReLU. Review gradients and matrix decompositions.\n- [ ] Predict the output shape for a batch of 32 with 8 features and 4 neurons, then justify each dimension.\n\n### Week 5 — Logistic regression & backprop\n- [ ] Implement logistic regression with L1 and L2, derive the loss gradient and check it numerically.\n- [ ] Build micrograd and a makemore baseline. Compare your gradients with autograd and diagnose a saturated activation.\n- [ ] Explain one backward pass and solve a SQL rolling total without notes.\n\n### Week 6 — Trees & PyTorch\n- [ ] Implement kNN, a decision tree and RF bagging. Test them against sklearn on a controlled fixture.\n- [ ] Write a PyTorch training loop with validation, early stopping and dropout. Compare grouped and random splits.\n- [ ] Mock interview 1 — explain why a split changed the score and propose a fair comparison.\n\n### Week 7 — Boosting & vision\n- [ ] Compare RF and boosting in a leakage-safe sklearn Pipeline with ColumnTransformer and Optuna. Explain XGBoost, LightGBM and CatBoost tradeoffs.\n- [ ] Train a transfer learning CNN with a ResNet backbone. Track experiments and inspect five wrong predictions.\n- [ ] Explain how a forest, a boosted ensemble and a residual network combine predictions or features.\n\n### Week 8 — Thresholds & representation learning\n- [ ] Finish the tabular ML report with a baseline, subgroup errors, leakage audit, SHAP explanation and threshold or regression error analysis.\n- [ ] Compare SimCLR and CLIP positives. Evaluate frozen embeddings against a simple baseline and test sensitivity to augmentation.\n- [ ] First CV review — defend a project metric, one failure and one improvement in 90 seconds.\n\n## Experiments, sequences and generative AI\n\n### Week 9 — Experiments & sequences\n- [ ] Simulate an A/B test with power, guardrails, sample ratio mismatch and novelty effects. Contrast with a difference-in-differences example and its assumptions.\n- [ ] Compare a bigram model with an RNN and an LSTM. Inspect embeddings, hidden state and how BPE changes sequence length.\n- [ ] Explain why a churn score cannot tell you who will respond to a discount.\n\n### Week 10 — Forecasting & attention\n- [ ] Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only SQL feature.\n- [ ] Implement masked self-attention and one Transformer block. Trace a small GPT training example and explain positional information.\n- [ ] Start selective applications. Walk through a forecast and identify exactly what was known at prediction time.\n\n### Week 11 — Recommenders & Transformers\n- [ ] Compare content filtering and matrix factorization. Report cold-start results and an online metric.\n- [ ] Fine-tune a Hugging Face Transformer. Compare full training and LoRA or PEFT on a small split with a fixed evaluation set.\n- [ ] Explain why better rankings can coexist with poor coverage and show the bottleneck in your results.\n\n### Week 12 — Generative models\n- [ ] Sketch the DDPM forward process and implement one noise step. Compare it with an adversarial generator update.\n- [ ] Run a tiny generative experiment with fixed seeds. Document sample quality, diversity, latency and resource limits.\n- [ ] Mock interview 2 — diagnose mode collapse and explain why a diffusion sample takes multiple steps.\n\n### Week 13 — RAG & alignment\n- [ ] Build a small RAG service with citations, an abstention rule and a labeled set of answerable and unanswerable questions.\n- [ ] Compare retrieval and generation errors. Explain SFT, a reward model and RLHF. Choose a capstone dataset and check access.\n- [ ] Defend when to use RAG, LoRA or neither against a cheaper baseline.\n\n## Production ML\n\n### Week 14 — Data pipelines\n- [ ] Build an API to DuckDB or Postgres pipeline with Airflow, dbt tests, backfills and a reproducible snapshot.\n- [ ] Compare a Pandas transform with Spark partitions and shuffles. Inspect SQL EXPLAIN and outline a cloud storage and compute budget.\n- [ ] Demonstrate a safe rerun and debug a late-arriving record without double counting it.\n\n### Week 15 — Serving & monitoring\n- [ ] Ship the AI case with FastAPI, Docker, input validation, CI, an MLflow version and drift checks. Test rollback.\n- [ ] Finish a one-page capstone proposal with a user, action, baseline, architecture, success metric and fallback.\n- [ ] Demo a broken request and a monitoring alert. Explain the cost of a false alarm.\n\n## Independent capstone\n\n### Week 16 — Capstone\n- [ ] Freeze the capstone data contract, evaluation split and baseline. Build a minimal ingestion-to-prediction path.\n- [ ] Write acceptance tests and draw the architecture. If personal study logs are too small, switch to a suitable public dataset.\n- [ ] Explain which decision changes, how you measure success and what would make you abandon the model.\n\n### Week 17 — Capstone\n- [ ] Build the capstone pipeline, compare against the baseline and run feature ablations on validation data.\n- [ ] Run unit and integration tests. Audit leakage, subgroup errors, uncertainty and one realistic failure case.\n- [ ] Mock interview 3 — reproduce an error live and defend the next experiment.\n\n### Week 18 — Capstone\n- [ ] Deliver a reproducible capstone with a diagram, demo, monitoring, rollback and a concise technical report.\n- [ ] Run the documented setup from a clean environment. Add measured results and limitations to the CV and portfolio.\n- [ ] Present the project in five minutes and answer a challenge about cost, reliability or evaluation.\n\n## Interviews and applications\n\n### Week 19 — Interviews\n- [ ] Run a timed SQL, Python and ML case. Rewrite weak answers and practice one system design with a scale constraint.\n- [ ] Prepare eight STAR stories from week logs, tailor the CV to two roles and track ten relevant applications with follow-up dates.\n- [ ] Mock interview 4 — clarify a vague metric, state assumptions and give a recommendation under time pressure.\n\n### Week 20 — Employment\n- [ ] Check four portfolio stories from a clean checkout. Rehearse a 90-second walkthrough and an honest limitation for each.\n- [ ] Review application conversion by stage, send appropriate follow-ups and plan the next ten applications. Prepare an offer comparison sheet.\n- [ ] Final mock — solve an unseen SQL case, explain one gradient and defend an end-to-end deployment after a delay.\n"
+  "progress": "# Progress Tracker\n\n20 weeks · 40 hours each. Repeat the final task on a fresh example after 48 hours.\n\n## Data foundations\n\n### Week 1 — Python & DSA\n- [ ] Read a CSV with Python. Use a set for distinct IDs and a hash map for frequencies. Test missing and repeated IDs.\n- [ ] Set up Git and a virtual environment. Commit a reproducible script with three unit tests and a README.\n- [ ] Explain the difference between rows and customers on a new table without running a query.\n\n### Week 2 — NumPy & Pandas\n- [ ] Clean types, duplicates, missing values and outliers in Pandas. Reshape and merge two tables with validated keys.\n- [ ] Compare NumPy broadcasting to a loop. Build a Matrix class with tests and validate missing keys in a Pandas merge.\n- [ ] Interview drill — diagnose an inflated invoice total and describe the test that catches it.\n\n### Week 3 — Product analytics\n- [ ] Build a funnel and retention cohorts in Pandas. Define a lifetime value proxy with a fixed horizon.\n- [ ] Publish the analytics case with Pandas EDA, two charts, a dashboard and a one-page recommendation.\n- [ ] Defend a denominator and give two explanations for the same revenue drop.\n\n## Classical ML and neural networks\n\n### Week 4 — Linear models & neural nets\n- [ ] Linear regression from scratch in NumPy (normal equations + GD), verified vs sklearn\n- [ ] Draw a dense layer, check tensor shapes and compare a two-layer network with and without ReLU. Review gradients and matrix decompositions.\n- [ ] Predict the output shape for a batch of 32 with 8 features and 4 neurons, then justify each dimension.\n\n### Week 5 — Logistic regression & backprop\n- [ ] Implement logistic regression with L1 and L2, derive the loss gradient and check it numerically.\n- [ ] Build micrograd and a makemore baseline. Compare your gradients with autograd and diagnose a saturated activation.\n- [ ] Explain one backward pass and trace the push and pop operations of a stack without notes.\n\n### Week 6 — Trees & PyTorch\n- [ ] Implement kNN, a decision tree and RF bagging. Test them against sklearn on a controlled fixture.\n- [ ] Write a PyTorch training loop with validation, early stopping and dropout. Compare grouped and random splits.\n- [ ] Mock interview 1 — explain why a split changed the score and propose a fair comparison.\n\n### Week 7 — Boosting & vision\n- [ ] Compare RF and boosting in a leakage-safe sklearn Pipeline with ColumnTransformer and Optuna. Explain XGBoost, LightGBM and CatBoost tradeoffs.\n- [ ] Train a transfer learning CNN with a ResNet backbone. Track experiments and inspect five wrong predictions.\n- [ ] Explain how a forest, a boosted ensemble and a residual network combine predictions or features.\n\n### Week 8 — Thresholds & representation learning\n- [ ] Finish the tabular ML report with a baseline, subgroup errors, leakage audit, SHAP explanation and threshold or regression error analysis.\n- [ ] Compare SimCLR and CLIP positives. Evaluate frozen embeddings against a simple baseline and test sensitivity to augmentation.\n- [ ] First CV review — defend a project metric, one failure and one improvement in 90 seconds.\n\n## Experiments, sequences and generative AI\n\n### Week 9 — Experiments & sequences\n- [ ] Simulate an A/B test with power, guardrails, sample ratio mismatch and novelty effects. Contrast with a difference-in-differences example and its assumptions.\n- [ ] Compare a bigram model with an RNN and an LSTM. Inspect embeddings, hidden state and how BPE changes sequence length.\n- [ ] Explain why a churn score cannot tell you who will respond to a discount.\n\n### Week 10 — Forecasting & attention\n- [ ] Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only feature in Python.\n- [ ] Implement masked self-attention and one Transformer block. Trace a small GPT training example and explain positional information.\n- [ ] Start selective applications. Walk through a forecast and identify exactly what was known at prediction time.\n\n### Week 11 — Recommenders & Transformers\n- [ ] Compare content filtering and matrix factorization. Report cold-start results and an online metric.\n- [ ] Fine-tune a Hugging Face Transformer. Compare full training and LoRA or PEFT on a small split with a fixed evaluation set.\n- [ ] Explain why better rankings can coexist with poor coverage and show the bottleneck in your results.\n\n### Week 12 — Generative models\n- [ ] Sketch the DDPM forward process and implement one noise step. Compare it with an adversarial generator update.\n- [ ] Run a tiny generative experiment with fixed seeds. Document sample quality, diversity, latency and resource limits.\n- [ ] Mock interview 2 — diagnose mode collapse and explain why a diffusion sample takes multiple steps.\n\n### Week 13 — RAG & alignment\n- [ ] Build a small RAG service with citations, an abstention rule and a labeled set of answerable and unanswerable questions.\n- [ ] Compare retrieval and generation errors. Explain SFT, a reward model and RLHF. Choose a capstone dataset and check access.\n- [ ] Defend when to use RAG, LoRA or neither against a cheaper baseline.\n\n## Production ML\n\n### Week 14 — Data pipelines\n- [ ] Build an API to DuckDB or Postgres pipeline with Airflow, dbt tests, backfills and a reproducible snapshot.\n- [ ] Compare a Pandas transform with Spark partitions and shuffles. Inspect the Spark execution plan and outline a cloud storage and compute budget.\n- [ ] Demonstrate a safe rerun and debug a late-arriving record without double counting it.\n\n### Week 15 — Serving & monitoring\n- [ ] Ship the AI case with FastAPI, Docker, input validation, CI, an MLflow version and drift checks. Test rollback.\n- [ ] Finish a one-page capstone proposal with a user, action, baseline, architecture, success metric and fallback.\n- [ ] Demo a broken request and a monitoring alert. Explain the cost of a false alarm.\n\n## Independent capstone\n\n### Week 16 — Capstone\n- [ ] Freeze the capstone data contract, evaluation split and baseline. Build a minimal ingestion-to-prediction path.\n- [ ] Write acceptance tests and draw the architecture. If personal study logs are too small, switch to a suitable public dataset.\n- [ ] Explain which decision changes, how you measure success and what would make you abandon the model.\n\n### Week 17 — Capstone\n- [ ] Build the capstone pipeline, compare against the baseline and run feature ablations on validation data.\n- [ ] Run unit and integration tests. Audit leakage, subgroup errors, uncertainty and one realistic failure case.\n- [ ] Mock interview 3 — reproduce an error live and defend the next experiment.\n\n### Week 18 — Capstone\n- [ ] Deliver a reproducible capstone with a diagram, demo, monitoring, rollback and a concise technical report.\n- [ ] Run the documented setup from a clean environment. Add measured results and limitations to the CV and portfolio.\n- [ ] Present the project in five minutes and answer a challenge about cost, reliability or evaluation.\n\n## Interviews and applications\n\n### Week 19 — Interviews\n- [ ] Run a timed SQL, Python and ML case. Rewrite weak answers and practice one system design with a scale constraint.\n- [ ] Prepare eight STAR stories from week logs, tailor the CV to two roles and track ten relevant applications with follow-up dates.\n- [ ] Mock interview 4 — clarify a vague metric, state assumptions and give a recommendation under time pressure.\n\n### Week 20 — Employment\n- [ ] Check four portfolio stories from a clean checkout. Rehearse a 90-second walkthrough and an honest limitation for each.\n- [ ] Review application conversion by stage, send appropriate follow-ups and plan the next ten applications. Prepare an offer comparison sheet.\n- [ ] Final mock — solve an unseen SQL case, explain one gradient and defend an end-to-end deployment after a delay.\n",
+  "previousProgress": "# Progress Tracker\n\n20 weeks · 40 hours each. Repeat the final task on a fresh example after 48 hours.\n\n## Data foundations\n\n### Week 1 — Python & SQL\n- [ ] Read a CSV with Python, handle missing IDs and test the counts against SQL SELECT, WHERE and GROUP BY.\n- [ ] Set up Git and a virtual environment. Commit a reproducible script with three unit tests and a README.\n- [ ] Explain the difference between rows and customers on a new table without running a query.\n\n### Week 2 — NumPy & Pandas\n- [ ] Clean types, duplicates, missing values and outliers in Pandas. Reshape and merge two tables with validated keys.\n- [ ] Compare NumPy broadcasting to a loop. Build a Matrix class with tests and solve a SQL LEFT JOIN with NULLs.\n- [ ] Interview drill — diagnose an inflated invoice total and describe the test that catches it.\n\n### Week 3 — Product analytics\n- [ ] Build a SQL funnel and retention cohorts with CTEs, CASE and window functions. Define a lifetime value proxy with a fixed horizon.\n- [ ] Publish the analytics case with Pandas EDA, two charts, a dashboard and a one-page recommendation.\n- [ ] Defend a denominator and give two explanations for the same revenue drop.\n\n## Classical ML and neural networks\n\n### Week 4 — Linear models & neural nets\n- [ ] Linear regression from scratch in NumPy (normal equations + GD), verified vs sklearn\n- [ ] Draw a dense layer, check tensor shapes and compare a two-layer network with and without ReLU. Review gradients and matrix decompositions.\n- [ ] Predict the output shape for a batch of 32 with 8 features and 4 neurons, then justify each dimension.\n\n### Week 5 — Logistic regression & backprop\n- [ ] Implement logistic regression with L1 and L2, derive the loss gradient and check it numerically.\n- [ ] Build micrograd and a makemore baseline. Compare your gradients with autograd and diagnose a saturated activation.\n- [ ] Explain one backward pass and solve a SQL rolling total without notes.\n\n### Week 6 — Trees & PyTorch\n- [ ] Implement kNN, a decision tree and RF bagging. Test them against sklearn on a controlled fixture.\n- [ ] Write a PyTorch training loop with validation, early stopping and dropout. Compare grouped and random splits.\n- [ ] Mock interview 1 — explain why a split changed the score and propose a fair comparison.\n\n### Week 7 — Boosting & vision\n- [ ] Compare RF and boosting in a leakage-safe sklearn Pipeline with ColumnTransformer and Optuna. Explain XGBoost, LightGBM and CatBoost tradeoffs.\n- [ ] Train a transfer learning CNN with a ResNet backbone. Track experiments and inspect five wrong predictions.\n- [ ] Explain how a forest, a boosted ensemble and a residual network combine predictions or features.\n\n### Week 8 — Thresholds & representation learning\n- [ ] Finish the tabular ML report with a baseline, subgroup errors, leakage audit, SHAP explanation and threshold or regression error analysis.\n- [ ] Compare SimCLR and CLIP positives. Evaluate frozen embeddings against a simple baseline and test sensitivity to augmentation.\n- [ ] First CV review — defend a project metric, one failure and one improvement in 90 seconds.\n\n## Experiments, sequences and generative AI\n\n### Week 9 — Experiments & sequences\n- [ ] Simulate an A/B test with power, guardrails, sample ratio mismatch and novelty effects. Contrast with a difference-in-differences example and its assumptions.\n- [ ] Compare a bigram model with an RNN and an LSTM. Inspect embeddings, hidden state and how BPE changes sequence length.\n- [ ] Explain why a churn score cannot tell you who will respond to a discount.\n\n### Week 10 — Forecasting & attention\n- [ ] Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only SQL feature.\n- [ ] Implement masked self-attention and one Transformer block. Trace a small GPT training example and explain positional information.\n- [ ] Start selective applications. Walk through a forecast and identify exactly what was known at prediction time.\n\n### Week 11 — Recommenders & Transformers\n- [ ] Compare content filtering and matrix factorization. Report cold-start results and an online metric.\n- [ ] Fine-tune a Hugging Face Transformer. Compare full training and LoRA or PEFT on a small split with a fixed evaluation set.\n- [ ] Explain why better rankings can coexist with poor coverage and show the bottleneck in your results.\n\n### Week 12 — Generative models\n- [ ] Sketch the DDPM forward process and implement one noise step. Compare it with an adversarial generator update.\n- [ ] Run a tiny generative experiment with fixed seeds. Document sample quality, diversity, latency and resource limits.\n- [ ] Mock interview 2 — diagnose mode collapse and explain why a diffusion sample takes multiple steps.\n\n### Week 13 — RAG & alignment\n- [ ] Build a small RAG service with citations, an abstention rule and a labeled set of answerable and unanswerable questions.\n- [ ] Compare retrieval and generation errors. Explain SFT, a reward model and RLHF. Choose a capstone dataset and check access.\n- [ ] Defend when to use RAG, LoRA or neither against a cheaper baseline.\n\n## Production ML\n\n### Week 14 — Data pipelines\n- [ ] Build an API to DuckDB or Postgres pipeline with Airflow, dbt tests, backfills and a reproducible snapshot.\n- [ ] Compare a Pandas transform with Spark partitions and shuffles. Inspect SQL EXPLAIN and outline a cloud storage and compute budget.\n- [ ] Demonstrate a safe rerun and debug a late-arriving record without double counting it.\n\n### Week 15 — Serving & monitoring\n- [ ] Ship the AI case with FastAPI, Docker, input validation, CI, an MLflow version and drift checks. Test rollback.\n- [ ] Finish a one-page capstone proposal with a user, action, baseline, architecture, success metric and fallback.\n- [ ] Demo a broken request and a monitoring alert. Explain the cost of a false alarm.\n\n## Independent capstone\n\n### Week 16 — Capstone\n- [ ] Freeze the capstone data contract, evaluation split and baseline. Build a minimal ingestion-to-prediction path.\n- [ ] Write acceptance tests and draw the architecture. If personal study logs are too small, switch to a suitable public dataset.\n- [ ] Explain which decision changes, how you measure success and what would make you abandon the model.\n\n### Week 17 — Capstone\n- [ ] Build the capstone pipeline, compare against the baseline and run feature ablations on validation data.\n- [ ] Run unit and integration tests. Audit leakage, subgroup errors, uncertainty and one realistic failure case.\n- [ ] Mock interview 3 — reproduce an error live and defend the next experiment.\n\n### Week 18 — Capstone\n- [ ] Deliver a reproducible capstone with a diagram, demo, monitoring, rollback and a concise technical report.\n- [ ] Run the documented setup from a clean environment. Add measured results and limitations to the CV and portfolio.\n- [ ] Present the project in five minutes and answer a challenge about cost, reliability or evaluation.\n\n## Interviews and applications\n\n### Week 19 — Interviews\n- [ ] Run a timed SQL, Python and ML case. Rewrite weak answers and practice one system design with a scale constraint.\n- [ ] Prepare eight STAR stories from week logs, tailor the CV to two roles and track ten relevant applications with follow-up dates.\n- [ ] Mock interview 4 — clarify a vague metric, state assumptions and give a recommendation under time pressure.\n\n### Week 20 — Employment\n- [ ] Check four portfolio stories from a clean checkout. Rehearse a 90-second walkthrough and an honest limitation for each.\n- [ ] Review application conversion by stage, send appropriate follow-ups and plan the next ten applications. Prepare an offer comparison sheet.\n- [ ] Final mock — solve an unseen SQL case, explain one gradient and defend an end-to-end deployment after a delay.\n",
+  "tickKeys": {
+    "Read a CSV with Python. Use a set for distinct IDs and a hash map for frequencies. Test missing and repeated IDs.": "read a csv with python, handle missing ids and test the counts against sql select, where and group by.",
+    "Compare NumPy broadcasting to a loop. Build a Matrix class with tests and validate missing keys in a Pandas merge.": "compare numpy broadcasting to a loop. build a matrix class with tests and solve a sql left join with nulls.",
+    "Build a funnel and retention cohorts in Pandas. Define a lifetime value proxy with a fixed horizon.": "build a sql funnel and retention cohorts with ctes, case and window functions. define a lifetime value proxy with a fixed horizon.",
+    "Explain one backward pass and trace the push and pop operations of a stack without notes.": "explain one backward pass and solve a sql rolling total without notes.",
+    "Compare seasonal naive forecasts and ARIMA with rolling evaluation. Audit time leakage and compute a past-only feature in Python.": "compare seasonal naive forecasts and arima with rolling evaluation. audit time leakage and compute a past-only sql feature.",
+    "Compare a Pandas transform with Spark partitions and shuffles. Inspect the Spark execution plan and outline a cloud storage and compute budget.": "compare a pandas transform with spark partitions and shuffles. inspect sql explain and outline a cloud storage and compute budget."
+  }
 };

@@ -362,6 +362,10 @@ function renderCourse() {
       `</ul></div>`;
   }).join("") || '<div class="empty">course/progress.md not found — run the PC sync script first</div>';
 
+  $("course-phases").querySelectorAll(".card").forEach((card,i)=>{
+    const link=Learn.trackLink(c.groups[i].week);
+    if(link)card.querySelector("ul").before(link);
+  });
   $("course-phases").querySelectorAll("input[type=checkbox]").forEach(cb => {
     cb.addEventListener("change", () => {
       const task = c.groups[+cb.dataset.g].tasks[+cb.dataset.t];

@@ -87,7 +87,7 @@ const Progress = (() => {
       .flatMap(g=>g.tasks.filter(t=>!s.match||s.match.test(t.text)));
     const studied=sessions().filter(r=>isDs(r.subject)&&parse(r).id===s.id);
     const reviews=s.cards.filter(id=>data.states[id]?.reps).length;
-    detail.append(node("div","eyeline",(s.weeks.length===1?"Week ":"Weeks ")+s.weeks.join(", ")),
+    detail.append(node("div","eyeline",(s.weeks.length===1?"Week ":"Weeks ")+(s.id==="dsa"?"1–20":s.weeks.join(", "))),
       node("h3","",s.label),node("p","skill-goal",s.goal));
     const facts=node("div","measures");
     facts.append(metric("Tagged study",time(sum(studied))),metric("Course tasks",related.length ?
@@ -131,7 +131,7 @@ const Progress = (() => {
     }));
     if(typeof Practice!=="undefined"&&Practice.local)shortcuts.append(action("Week "+s.weeks[0]+" exercises",()=>{
       const filter=$("exercise-week");
-      filter.value=String(s.weeks[0]);$("exercise-topic").value="";$("exercise-search").value="";$("exercise-started").checked=false;
+      filter.value=String(s.weeks[0]);$("exercise-topic").value=["dsa","sql"].includes(s.id)?s.id:"";$("exercise-search").value="";$("exercise-started").checked=false;
       $("exercise-filter").value="";
       document.querySelector('[data-tab="practice"]').click();
     }));

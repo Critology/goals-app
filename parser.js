@@ -155,6 +155,8 @@ const Parser = (() => {
     text = text || "";
     if (!text.trim()) return [];
     ticks = ticks || {};
+    // Retain the original tick keys only for the bundled plan. Custom lists use their own text.
+    const keys = typeof curriculum!=="undefined" && text===curriculum.progress ? curriculum.tickKeys : null;
     const groups = [];
     let phase = null;
     for (const line of text.split(/\r?\n/)) {
@@ -177,7 +179,7 @@ const Parser = (() => {
         const cb = CHECKBOX.exec(line);
         if (cb && groups.length) {
           const taskText = cb[2].trim();
-          const key = taskText.replace(/\s+/g, " ").toLowerCase();
+          const key = keys?.[taskText] ?? taskText.replace(/\s+/g, " ").toLowerCase();
           groups[groups.length - 1].tasks.push({
             text: taskText, key,
             done: cb[1].toLowerCase() === "x" || !!ticks[key],
