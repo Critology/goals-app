@@ -55,6 +55,10 @@
     <section id="planner" hidden>
       <div class="plan-progress"><span id="plan-count" aria-live="polite"></span><span id="plan-time"></span></div>
       <progress id="plan-progress" aria-label="Today's tasks"></progress>
+      <div class="day-capacity">
+        <button id="balance-day" class="quiet">Plan my day</button>
+        <span id="capacity-text"></span>
+      </div>
       <div class="plan-head">
         <h2 id="queue-title">Up next</h2>
         <button id="new-task" class="quiet">+ Add task</button>
@@ -187,6 +191,25 @@
     <div class="row"><button id="card-delete" class="quiet" type="button">Delete</button><button type="button" class="quiet" id="card-cancel">Cancel</button><button class="primary">Save</button></div>
   </form>
 </dialog>
+<dialog id="balance-editor" aria-labelledby="balance-heading">
+  <form id="balance-form">
+    <h2 id="balance-heading">Plan my day</h2>
+    <div class="limits">
+      <label>Today · minutes<input id="today-limit" type="number" min="0" max="1440" required></label>
+      <label>Usual day · minutes<input id="daily-limit" type="number" min="1" max="1440" required></label>
+    </div>
+    <p id="balance-used"></p>
+    <label class="balance-opt"><input id="auto-balance" type="checkbox">Balance each new day and fill free time with 45-minute course tasks</label>
+    <p>Running and pinned tasks stay put. Only tasks moved by the planner can come back early.</p>
+    <label class="balance-opt" id="fill-option" hidden><input id="fill-today" type="checkbox"><span id="fill-label"></span></label>
+    <div id="balance-preview" aria-live="polite"></div>
+    <p id="balance-error" role="alert"></p>
+    <div class="row">
+      <button id="cancel-balance" type="button" class="quiet">Cancel</button>
+      <button id="apply-balance" class="primary">Save plan</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="task-editor" aria-labelledby="editor-heading">
   <form id="task-form">
     <h2 id="editor-heading">Add task</h2>
@@ -194,6 +217,7 @@
     <label>Lesson<select id="task-book"><option value="">Match automatically</option></select></label>
     <label>Planned minutes<input id="task-minutes" type="number" min="1" max="1440" required></label>
     <label>Schedule for<input id="task-day" type="date" required></label>
+      <label class="balance-opt"><input id="task-fixed" type="checkbox">Keep this task on its scheduled day</label>
     <button id="move-tomorrow" type="button" class="quiet">Tomorrow</button>
     <button id="prioritize" type="button" class="quiet" aria-pressed="false">Do first</button>
     <p id="editor-error" role="alert"></p>
@@ -235,6 +259,7 @@
 <script src="chart.js"></script>
 <script src="parser.js"></script>
 <script src="gh.js"></script>
+<script src="planner.js"></script>
 <script src="today.js"></script>
 <script src="vendor/fsrs.js"></script>
 <script src="vendor/katex/katex.min.js"></script>

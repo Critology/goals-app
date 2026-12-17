@@ -17,21 +17,13 @@ const Today = (() => {
     prepare();
   }
 
+  function loggedToday(){
+    return STATE.sessions.filter(s=>s.date===date && isDs(s.subject)).reduce((n,s)=>n+s.minutes,0);
+  }
   function prepare() {
     date = day();
-    if (plan.prepared === date) return;
-    // Unfinished blocks stay visible unless deliberately moved to a future day.
-    const active = plan.tasks.filter(t => t.date === date || (!t.done && t.date < date));
     const week = STATE.course.groups.find(g => g.week && g.week === STATE.course.current_week);
-    for (const task of week?.tasks || []) {
-      if (active.length >= 3) break;
-      if (task.done || plan.tasks.some(t => t.key === task.key && (!t.done || t.date === date))) continue;
-      // Re-create the same link on refresh, even before the first plan edit.
-      const block = {id:date + "/" + week.week + "/" + task.key, title:task.text, key:task.key, date, minutes:45, done:false};
-      active.push(block);
-      plan.tasks.push(block);
-    }
-    plan.prepared = date;
+    DayPlanner.prepare(plan,date,loggedToday(),TIMER?.taskId,week);
   }
 
   function render() {
@@ -50,8 +42,16 @@ const Today = (() => {
     $("day-lesson").textContent = "Week " + week + " lesson";
     $("day-lesson").onclick = () => Learn.openWeek(week,"read");
     $("day-dsa").onclick = () => Learn.openWeek(week,"dsa");
-    const logged = STATE.sessions.filter(s => s.date === date && isDs(s.subject)).reduce((n,s) => n+s.minutes,0);
+    const logged = loggedToday();
     const minutes = pending.reduce((n,t) => n+t.minutes,0);
+    const budget=DayPlanner.budget(plan,date,logged);
+    const carry=pending.filter(t=>t.date<date || t.deferredFrom).length;
+    const capacity=$("capacity-text");
+    const delta=budget.limit-budget.used-minutes;
+    capacity.textContent=[plan.dailyMinutes!=null ? duration(budget.limit)+" budget" : "Set a time budget",
+      plan.dailyMinutes!=null ? (delta===0?"Full day":duration(Math.abs(delta))+(delta<0?" over":" free")):"",
+      carry?carry+" carried over":"",plan.autoBalance?"Auto on":""].filter(Boolean).join(" · ");
+    capacity.classList.toggle("over",plan.dailyMinutes!=null && delta<0);
     $("plan-count").textContent = count + " of " + list.length + " done";
     $("plan-progress").max = list.length || 1;
     $("plan-progress").value = count;
@@ -93,6 +93,8 @@ const Today = (() => {
     edit.textContent = t.title;
     const meta = document.createElement("small");
     meta.textContent = [future ? fmt(t.date) : t.date < date ? "From " + fmt(t.date) : "", duration(t.minutes)].filter(Boolean).join(" · ");
+    if(t.fixed)meta.textContent+=" · Pinned";
+    if(t.deferredFrom)meta.textContent+=" · Moved from "+fmt(t.deferredFrom);
     edit.append(meta);
     edit.onclick = () => open(t);
     item.append(edit);
@@ -137,6 +139,7 @@ const Today = (() => {
       return true;
     } catch (e) {
       const msg = "Plan not saved. " + e.message;
+      $("balance-error").textContent=msg;
       $("editor-error").textContent = msg;
       status(msg,"err");
       return false;
@@ -150,6 +153,7 @@ const Today = (() => {
     $("task-name").value = t?.title || "";
     $("task-book").value = t?.book || "";
     $("task-minutes").value = t?.minutes || 45;
+    $("task-fixed").checked=!!t?.fixed;
     $("task-day").min = date;
     $("task-day").value = t?.date > date ? t.date : date;
     $("remove-task").hidden = !t;
@@ -158,7 +162,82 @@ const Today = (() => {
     $("task-editor").showModal();
   }
 
+  function bindBalance(){
+    const dialog=$("balance-editor"), form=$("balance-form");
+    const today=$("today-limit"), normal=$("daily-limit"), auto=$("auto-balance");
+    const preview=$("balance-preview"), submit=$("apply-balance");
+    let openedPlan;
+    function previewPlan(){
+      preview.replaceChildren();
+      if(!form.checkValidity())return;
+      const settings={dailyMinutes:normal.valueAsNumber,override:{date,minutes:today.valueAsNumber},autoBalance:auto.checked};
+      const result=DayPlanner.balance({...plan,...settings},date,loggedToday(),TIMER?.taskId);
+      const week=STATE.course.groups.find(g=>g.week && g.week===STATE.course.current_week);
+      const load=result.loads.get(date)||0;
+      const available=DayPlanner.suggestions(plan,date,week,result.left-load);
+      $("fill-option").hidden=!available.length;
+      if(!available.length)$("fill-today").checked=false;
+      $("fill-label").textContent="Add "+available.length+" more course "+(available.length===1?"task":"tasks")+" today";
+      const extra=$("fill-today").checked?available:[];
+      $("balance-used").textContent=duration(result.used)+" used · "+duration(result.left)+" available. Counts logged time or completed estimates, whichever is higher.";
+      function line(tag,content){
+        const node=document.createElement(tag);
+        node.textContent=content;
+        preview.append(node);
+        return node;
+      }
+      const count=result.changes.length;
+      line("h3",duration(load+extra.length*45)+" planned today · "+(count?count+" to move":"No moves"));
+      for(const change of result.changes){
+        const item=line("div",change.title);
+        const when=document.createElement("small");
+        when.textContent=duration(change.minutes)+" · "+fmt(change.from)+" → "+(change.to===date?"Today":fmt(change.to));
+        item.append(when);
+      }
+      for(const block of extra){
+        const item=line("div",block.title);
+        const note=document.createElement("small");
+        note.textContent="45 min · New today";
+        item.append(note);
+      }
+      for(const [d,load] of result.overload){
+        line("p",fmt(d)+" · "+duration(load)+" planned. Fixed or long tasks exceed the budget. Edit their duration or date.").className="over";
+      }
+      return {settings,result,extra};
+    }
+    $("balance-day").onclick=()=>{
+      openedPlan=plan;
+      normal.value=plan.dailyMinutes??135;
+      today.value=DayPlanner.budget(plan,date,loggedToday()).limit;
+      auto.checked=!!plan.autoBalance;
+      $("fill-today").checked=false;
+      $("balance-error").textContent="";
+      previewPlan();
+      dialog.showModal();
+    };
+    form.oninput=previewPlan;
+    $("cancel-balance").onclick=()=>dialog.close();
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(plan!==openedPlan || date!==day()){
+        $("balance-error").textContent="The day or plan changed. Close and reopen to review the new schedule.";
+        return;
+      }
+      const proposal=previewPlan();
+      if(!proposal)return;
+      submit.disabled=true;
+      const saved=await update(p=>{
+        Object.assign(p,proposal.settings);
+        DayPlanner.apply(p,date,proposal.result);
+        p.tasks.push(...proposal.extra);
+      });
+      submit.disabled=false;
+      if(saved)dialog.close();
+    };
+  }
+
   function bind() {
+    bindBalance();
     const dialog = $("task-editor");
     Focus.populate($("task-book"));
     $("new-task").onclick = () => open();
@@ -179,7 +258,11 @@ const Today = (() => {
       const fields = {title, book:$("task-book").value || undefined, minutes:Number($("task-minutes").value), date:$("task-day").value};
       if (await update(p => {
         const old = p.tasks.find(t => t.id === editing);
-        if (old) Object.assign(old,fields,{done:old.done && fields.date === date});
+        fields.fixed=$("task-fixed").checked;
+        if (old) {
+          if(old.date!==fields.date || fields.fixed)delete old.deferredFrom;
+          Object.assign(old,fields,{done:old.done && fields.date === date});
+        }
         else p.tasks.push({...fields, id:makeId(), done:false});
         if ($("prioritize").getAttribute("aria-pressed") === "true") {
           const index = old ? p.tasks.indexOf(old) : p.tasks.length-1;
@@ -197,10 +280,11 @@ const Today = (() => {
       }
     };
     function rollover() {
-      if (!plan || day() === date || BUSY || dialog.open || reflectionDirty) return;
+      if (!plan || day() === date || BUSY || dialog.open || $("balance-editor").open || reflectionDirty) return;
       prepare();
       render();
     }
+    $("balance-editor").addEventListener("close",rollover);
     window.addEventListener("focus",rollover);
     setInterval(rollover,30000);
   }
