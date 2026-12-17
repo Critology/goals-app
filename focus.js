@@ -81,12 +81,9 @@ const Focus = (() => {
     const root=$("reading");
     root.replaceChildren();
     const progress=add(root,"div","","focus-progress");
-    const storage="goals.focus.v1."+id;
-    let saved={};
-    try{saved=JSON.parse(localStorage.getItem(storage))||{};}catch{}
-    let total=0,checked=0,stored=true;
+    let total=0,checked=0;
     function report(){
-      progress.textContent=checked+" / "+total+" exercises done · "+(stored?"On this device":"Temporary progress");
+      progress.textContent=checked+" / "+total+" exercises done · "+(Review.snapshot().remote?"Private progress":"On this device");
     }
     function formula(parent,tex){
       const box=add(parent,"div","","focus-math");
@@ -123,13 +120,13 @@ const Focus = (() => {
       const label=add(part,"label");
       const check=add(label,"input");
       check.type="checkbox";
-      check.checked=saved[number]===true;
+      check.dataset.exercise=number;
+      check.checked=Learning.get(id,"tick/"+number)===true;
       if(check.checked)checked++;
       label.append("I checked my work");
       check.onchange=()=>{
         checked+=check.checked?1:-1;
-        saved[number]=check.checked;
-        try{localStorage.setItem(storage,JSON.stringify(saved));}catch{stored=false;}
+        Learning.put(id,"tick/"+number,check.checked);
         report();
       };
     }
@@ -184,6 +181,14 @@ const Focus = (() => {
       }
     }
     report();
+    root.restoreChecks=()=>{
+      checked=0;
+      for(const check of root.querySelectorAll("input[data-exercise]")){
+        check.checked=Learning.get(id,"tick/"+check.dataset.exercise)===true;
+        if(check.checked)checked++;
+      }
+      report();
+    };
     const end=add(root,"button","Back to timer ↑","quiet");
     end.onclick=()=>{document.querySelector("main").scrollTop=0;window.scrollTo(0,0);};
     $("book-action").replaceChildren();

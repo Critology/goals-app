@@ -167,3 +167,15 @@ nav#tabs button svg{flex:none}
   #tasks .block .topic-tile input{grid-column:auto}
   #tasks .block:first-child .run{grid-column:1/-1;width:100%}
 }
+
+.learning-panel{margin:18px 0;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px;line-height:1.55}
+.learning-flags{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.learning-flags label,.learning-flags summary{display:flex;align-items:center;gap:7px;min-height:42px;cursor:pointer}
+.learning-flags input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.learning-flags details[open]{width:100%}
+.learning-flags summary{color:var(--accent);font-weight:700}
+.learning-flags summary:before{content:"+"}
+.learning-flags details[open] summary:before{content:"−"}
+.learning-flags textarea{width:100%;display:block;padding:12px;box-sizing:border-box;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;resize:vertical}
+.learning-panel small{color:var(--muted);font-size:13px}
+.learning-status{margin-left:auto}

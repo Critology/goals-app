@@ -2255,6 +2255,12 @@ const topicAtlas = {
       "label": "Decorators",
       "url": "https://docs.python.org/3/glossary.html#term-decorator",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Harvard CS50P",
+      "label": "Functions and variables · follow the first function call",
+      "url": "https://cs50.harvard.edu/python/weeks/0/"
     }
   },
   "dataclasses": {
@@ -2268,6 +2274,12 @@ const topicAtlas = {
       "label": "Dataclasses",
       "url": "https://docs.python.org/3/library/dataclasses.html",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Harvard CS50P",
+      "label": "Classes and objects · trace the constructor",
+      "url": "https://cs50.harvard.edu/python/weeks/8/"
     }
   },
   "python-muscle-memory": {
@@ -2281,6 +2293,12 @@ const topicAtlas = {
       "label": "Python muscle memory",
       "url": "https://docs.python.org/3/tutorial/",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Harvard CS50P",
+      "label": "Functions and variables · follow the first function call",
+      "url": "https://cs50.harvard.edu/python/weeks/0/"
     }
   },
   "week-01": {
@@ -2307,6 +2325,12 @@ const topicAtlas = {
       "label": "Chapter 4",
       "url": "https://cses.fi/book/book.pdf",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "MIT 6.006",
+      "label": "Hashing · follow a dictionary lookup",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
     }
   },
   "week-02": {
@@ -2385,6 +2409,12 @@ const topicAtlas = {
       "label": "Chapter 8",
       "url": "https://cses.fi/book/book.pdf",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "MIT 6.006",
+      "label": "Hashing · follow a dictionary lookup",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
     }
   },
   "week-05": {
@@ -2853,6 +2883,12 @@ const topicAtlas = {
       "label": "Virtual environments",
       "url": "https://docs.python.org/3/tutorial/venv.html",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Harvard CS50P",
+      "label": "Unit tests · think of a failing example first",
+      "url": "https://cs50.harvard.edu/python/weeks/5/"
     }
   },
   "lab-git": {
@@ -3022,6 +3058,12 @@ const topicAtlas = {
       "label": "Containers",
       "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Deployment · batch versus real time",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-5-deployment/"
     }
   },
   "lab-mlops-cloud": {
@@ -3035,6 +3077,12 @@ const topicAtlas = {
       "author": "Google ML",
       "label": "Monitoring pipelines · training and serving skew",
       "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Continual learning · when to update",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-6-continual-learning/"
     }
   },
   "lab-power-design": {
@@ -3113,6 +3161,12 @@ const topicAtlas = {
       "author": "Google ML",
       "label": "Rules of ML · inspect the first pipeline rules",
       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Deployment · batch versus real time",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-5-deployment/"
     }
   },
   "lab-whiteboard-derivations": {
@@ -3178,6 +3232,12 @@ const topicAtlas = {
       "label": "Optimization",
       "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "Andrej Karpathy",
+      "label": "Zero to Hero · micrograd, then makemore parts 1–3",
+      "url": "https://karpathy.ai/zero-to-hero.html"
     }
   },
   "lab-recurrence": {
@@ -3204,6 +3264,774 @@ const topicAtlas = {
       "label": "Transformers",
       "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html",
       "type": "Read"
+    },
+    "video": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "GPT · follow a token through the Transformer",
+      "url": "https://www.3blue1brown.com/lessons/gpt"
     }
+  }
+};
+const companionLabs = {
+  "comprehensions": {
+    "prompt": "Return sorted unique lowercase tags from nested lists. Trim spaces and skip blanks.",
+    "lesson": "Each for clause adds a loop, in the same order as nested statements. Filtering after normalization catches whitespace-only tags.",
+    "hint": "Build a set inside sorted. Strip before testing truthiness.",
+    "setup": "def tags(rows):\n    return ...",
+    "project": "Index article tags by article number. Keep repeated tags within one article from inflating its count.",
+    "solution": "def tags(rows):\n    return sorted({t.strip().lower() for row in rows for t in row if t.strip()})",
+    "claim": "Filtering tags with if t before stripping always removes whitespace-only tags.",
+    "correct": false
+  },
+  "generators": {
+    "prompt": "Take up to limit items from an iterator. Return a list without consuming an extra item.",
+    "lesson": "The cursor lives in the iterator. Testing a break condition inside a for loop may consume the next item before the test.",
+    "hint": "Slice the stream with itertools.islice. Try next on the original iterator afterward.",
+    "setup": "def prefix(values, limit):\n    return ...",
+    "project": "Page a stream of log records in blocks of ten. Show that combining two pages loses no records.",
+    "solution": "def prefix(values, limit):\n    from itertools import islice\n    return list(islice(values, limit))",
+    "claim": "An iterator can lose one item when you break inside a for loop after fetching it.",
+    "correct": true
+  },
+  "decorators": {
+    "prompt": "Call fn with no arguments. Retry once on ValueError only. Return None if both attempts fail.",
+    "lesson": "A wrapper controls how often a callable runs. Retrying a function with side effects can duplicate work if the first call partially succeeded.",
+    "hint": "Catch ValueError around each call. Stop at the first return.",
+    "setup": "def retry_once(fn):\n    return ...",
+    "project": "Turn this into a decorator that preserves the function name and accepts keyword arguments. Demonstrate that a TypeError escapes.",
+    "solution": "def retry_once(fn):\n    for _ in range(2):\n        try: return fn()\n        except ValueError: pass\n    return None",
+    "claim": "A retry wrapper guarantees a payment operation happens exactly once.",
+    "correct": false
+  },
+  "dataclasses": {
+    "prompt": "Use a dataclass for (sku, units, price). Return the total value in cents.",
+    "lesson": "Converting tuples into records fixes the field order at a single boundary. Named attributes make the difference between unit price and line total explicit.",
+    "hint": "Construct one Item per row with Item(*row). Multiply its two numeric fields.",
+    "setup": "def inventory(rows):\n    return ...",
+    "project": "Design an immutable SKU and a mutable basket. Demonstrate independent baskets and reject negative quantities.",
+    "solution": "def inventory(rows):\n    from dataclasses import dataclass\n    @dataclass\n    class Item:\n        sku: str\n        units: int\n        price: int\n    return sum(i.units*i.price for i in map(lambda r: Item(*r),rows))",
+    "claim": "Named fields help distinguish a product quantity from its unit price when computing inventory value.",
+    "correct": true
+  },
+  "python-muscle-memory": {
+    "prompt": "For (name, points) pairs return sorted distinct uppercased, trimmed names tied for highest score. Empty input gives [].",
+    "lesson": "Aggregation loses row identity. Compute the maximum before filtering so tied results survive. Use a collection that can be read twice.",
+    "hint": "Guard the empty case, compute the maximum once, then normalize the ties in a set.",
+    "setup": "def leaders(rows):\n    return ...",
+    "project": "Replace the list with a one-pass stream of score records. Store only the leading group and instrument the number of records read.",
+    "solution": "def leaders(rows):\n    if not rows: return []\n    best=max(n for _,n in rows)\n    return sorted({s.strip().upper() for s,n in rows if n==best})",
+    "claim": "Keeping only the first maximum-scoring row preserves every tied leader.",
+    "correct": false
+  },
+  "week-01": {
+    "prompt": "Return 1-based positions of repeated nonblank IDs after trimming and case folding.",
+    "lesson": "A row can be valid in isolation and still violate a unique key across a file. Decide how to normalize a key before comparing records.",
+    "hint": "Keep a seen set. Record only occurrences after the first.",
+    "setup": "def duplicates(ids):\n    return ...",
+    "project": "Audit two CSV batches where a duplicate spans the boundary. Report the first and repeated line numbers together.",
+    "solution": "def duplicates(ids):\n    seen=set()\n    out=[]\n    for i,s in enumerate(ids,1):\n        k=s.strip().casefold()\n        if k and k in seen: out.append(i)\n        if k: seen.add(k)\n    return out",
+    "claim": "Two individually valid CSV rows may violate a uniqueness constraint together.",
+    "correct": true
+  },
+  "week-02": {
+    "prompt": "Count rows in a left join of two lists of non-null keys. Preserve duplicate matches.",
+    "lesson": "A key with m rows on the left and n matches on the right generates m times n pairs. Zero matches still produce one row per left record.",
+    "hint": "Count the right keys once, then sum at least one match per left record.",
+    "setup": "def join_size(left, right):\n    return ...",
+    "project": "Show how joining order lines to payments can inflate revenue. Aggregate payments first and reconcile the totals.",
+    "solution": "def join_size(left, right):\n    from collections import Counter\n    counts=Counter(right)\n    return sum(max(1,counts[k]) for k in left)",
+    "claim": "Two left rows and three right rows for one key produce only three rows in a left join.",
+    "correct": false
+  },
+  "week-03": {
+    "prompt": "Return net revenue divided by the number of orders, including zero and refunded orders. Return None for no orders.",
+    "lesson": "The denominator determines the business question. Excluding refunds describes retained purchases, while net revenue per placed order includes cancellations.",
+    "hint": "Count the original rows. Sum signed values before division.",
+    "setup": "def aov(orders):\n    return ...",
+    "project": "Construct two days where revenue rises and average order value falls. Reconcile the change with order count.",
+    "solution": "def aov(orders):\n    return sum(orders)/len(orders) if orders else None",
+    "claim": "Removing refunded orders can change both the numerator and denominator of average order value.",
+    "correct": true
+  },
+  "week-04": {
+    "prompt": "Sum a rectangular batch of output gradients by column to get the bias gradient. Return [] for an empty batch.",
+    "lesson": "The same bias is added to every example. Its derivative receives one contribution from each row, even when two rows cancel.",
+    "hint": "Transpose with zip(*upstream) and reduce each column.",
+    "setup": "def bias_grad(upstream):\n    return ...",
+    "project": "Check the bias gradient of a two-output linear layer numerically. Contrast summed and averaged losses.",
+    "solution": "def bias_grad(upstream):\n    return [sum(col) for col in zip(*upstream)]",
+    "claim": "If a shared bias receives gradients of 2 and −2, the absolute gradient contributions should be added to get 4.",
+    "correct": false
+  },
+  "week-05": {
+    "prompt": "Return binary cross entropy from a logit z and a label 0 or 1. Handle logits of magnitude 1000.",
+    "lesson": "Taking a logarithm after a sigmoid can lose all precision. Separating the positive linear part of softplus keeps the exponential argument nonpositive.",
+    "hint": "Use max(z,0) minus y times z, then add log1p(exp(-abs(z))).",
+    "setup": "def logloss(z, y):\n    return ...",
+    "project": "Plot the loss for both labels over logits from −20 to 20. Compare its numerical slope with the logistic gradient.",
+    "solution": "def logloss(z, y):\n    import math\n    return max(z,0)-y*z+math.log1p(math.exp(-abs(z)))",
+    "claim": "Binary cross entropy for a very wrong confident logit can remain finite even when the computed sigmoid rounds to zero.",
+    "correct": true
+  },
+  "week-06": {
+    "prompt": "Keep training IDs in order, including repeats, except IDs present in validation.",
+    "lesson": "Random rows can split the same person across both sides. A group holdout measures performance on unseen people, which is a different target from future rows for known people.",
+    "hint": "Materialize only validation IDs as a set. Iterate the original training list.",
+    "setup": "def purge(train, valid):\n    return ...",
+    "project": "Compare a row split with a user split on repeated customers. Report overlap, sample size and which deployment each split represents.",
+    "solution": "def purge(train, valid):\n    blocked=set(valid)\n    return [x for x in train if x not in blocked]",
+    "claim": "A random split of individual transactions guarantees no customer appears on both sides.",
+    "correct": false
+  },
+  "week-07": {
+    "prompt": "Return the reduction in summed squared errors from adding the mean residual to all predictions. Return 0 for no rows.",
+    "lesson": "The best constant adjustment for squared error is the average residual. Summing its squared effect over the leaf gives the training gain before shrinkage.",
+    "hint": "Square the residual sum and divide by the number of examples.",
+    "setup": "def leaf_gain(errors):\n    return ...",
+    "project": "Split one leaf in two. Compare the training gain and validation error as you shrink each leaf update.",
+    "solution": "def leaf_gain(errors):\n    return sum(errors)**2/len(errors) if errors else 0",
+    "claim": "Positive and negative residuals that sum to zero yield a positive squared-error gain from a constant leaf update.",
+    "correct": false
+  },
+  "week-08": {
+    "prompt": "Return the cost-optimal probability cutoff for calibrated binary scores. Costs are nonnegative. Return None if both vanish.",
+    "lesson": "Choosing positive risks a false alarm on a negative. Choosing negative risks a miss on a positive. Equating the two expected costs gives the decision boundary.",
+    "hint": "Divide the false-positive cost by the sum of costs.",
+    "setup": "def cutoff(fp, fn):\n    return ...",
+    "project": "Compare thresholds for two business teams with different costs. Estimate how many reviews each team needs per day.",
+    "solution": "def cutoff(fp, fn):\n    return fp/(fp+fn) if fp+fn else None",
+    "claim": "Increasing the cost of a missed positive lowers the optimal cutoff when the false-positive cost is fixed and positive.",
+    "correct": true
+  },
+  "week-09": {
+    "prompt": "Assuming independent tests under the null, return the probability of at least one false alarm.",
+    "lesson": "It is simpler to multiply the probabilities of no alarm and take the complement. Overlapping sequential samples break the independence assumption.",
+    "hint": "Raise one minus alpha to the number of looks.",
+    "setup": "def false_alarm(alpha, looks):\n    return ...",
+    "project": "Simulate ten independent looks and ten cumulative looks with a fixed seed. Explain why the two false alarm rates differ.",
+    "solution": "def false_alarm(alpha, looks):\n    return 1-(1-alpha)**looks",
+    "claim": "The independent-look formula is exact for every experiment where each look reuses all earlier observations.",
+    "correct": false
+  },
+  "week-10": {
+    "prompt": "For each position return the mean of at most width trailing values including itself. Width is positive.",
+    "lesson": "A local causal mask restricts access to nearby history. Early positions have fewer visible keys and must normalize by the actual window length.",
+    "hint": "Maintain a running sum. Once full, subtract the value leaving the window.",
+    "setup": "def window(values, width):\n    return ...",
+    "project": "Change the final token and show that every earlier output is unchanged. Repeat for a centered window and locate the first leak.",
+    "solution": "def window(values, width):\n    total=0\n    out=[]\n    for i,v in enumerate(values):\n        total+=v\n        if i>=width: total-=values[i-width]\n        out.append(total/min(width,i+1))\n    return out",
+    "claim": "Changing only the last token leaves all earlier outputs of a causal moving average unchanged.",
+    "correct": true
+  },
+  "week-11": {
+    "prompt": "Return the fraction of unique relevant items retrieved, or None if relevance is empty.",
+    "lesson": "A perfect ranker cannot recover an item missing from its candidate set. Candidate recall caps the achievable recall after ranking.",
+    "hint": "Intersect sets before dividing by the size of the relevant set.",
+    "setup": "def recall(relevant, candidates):\n    return ...",
+    "project": "Compare two candidate pools of different sizes. Plot recall against ranking cost and choose a budget.",
+    "solution": "def recall(relevant, candidates):\n    truth=set(relevant)\n    return len(truth.intersection(candidates))/len(truth) if truth else None",
+    "claim": "A perfect reranker can restore a relevant document missing from the candidate pool.",
+    "correct": false
+  },
+  "week-12": {
+    "prompt": "Invert one noise step with known noise. The clean and noise coefficients are sqrt(alpha) and sqrt(1-alpha). Return None at alpha zero.",
+    "lesson": "As the signal coefficient approaches zero, a small noise prediction error becomes a large reconstruction error. At zero the clean sample cannot be identified.",
+    "hint": "Subtract the weighted noise before dividing by the signal coefficient.",
+    "setup": "def recover(noisy, noise, alpha):\n    return ...",
+    "project": "Perturb the noise estimate by 0.1. Tabulate reconstruction error at three signal levels and explain the trend.",
+    "solution": "def recover(noisy, noise, alpha):\n    from math import sqrt\n    return (noisy-sqrt(1-alpha)*noise)/sqrt(alpha) if alpha else None",
+    "claim": "A small noise-estimation error can have a large reconstruction effect near zero signal strength.",
+    "correct": true
+  },
+  "week-13": {
+    "prompt": "Return sorted unique claim IDs missing from the supplied evidence IDs.",
+    "lesson": "Retrieval can succeed while the answer makes extra claims. Matching identifiers checks coverage only. It cannot verify that a passage entails the claim.",
+    "hint": "Subtract evidence IDs from the set of claim IDs.",
+    "setup": "def unsupported(claims, evidence):\n    return ...",
+    "project": "Build five question and passage pairs. Label retrieval failure separately from an unsupported answer and show one misleading citation.",
+    "solution": "def unsupported(claims, evidence):\n    return sorted(set(claims)-set(evidence))",
+    "claim": "An evidence ID in a response proves the cited passage supports that claim.",
+    "correct": false
+  },
+  "week-14": {
+    "prompt": "Return count exponential retry delays starting at base, doubling up to cap.",
+    "lesson": "A cap bounds the delay of one retry. A separate attempt limit bounds the total wait. Synchronized clients may still overload a service.",
+    "hint": "Clamp the first delay too. Double before starting each subsequent attempt.",
+    "setup": "def delays(base, cap, count):\n    return ...",
+    "project": "Add seeded random jitter and a total deadline. Compare a simulated outage for 100 clients with and without jitter.",
+    "solution": "def delays(base, cap, count):\n    return [min(cap,base*2**i) for i in range(count)]",
+    "claim": "Capping the delay of each individual retry guarantees a finite total waiting time with unlimited retries.",
+    "correct": false
+  },
+  "week-15": {
+    "prompt": "Return a pair of sorted lists of missing and unexpected field names. Required is a list and payload a dictionary.",
+    "lesson": "Schema checks separate omitted fields from fields with explicit null values. A value of zero may be valid even when it is false in a Boolean test.",
+    "hint": "Compare keys in both directions. Ignore the truthiness of values.",
+    "setup": "def contract(required, payload):\n    return ...",
+    "project": "Version a request schema when one field changes units. Write one example that must be refused and another that remains compatible.",
+    "solution": "def contract(required, payload):\n    r,p=set(required),set(payload)\n    return sorted(r-p),sorted(p-r)",
+    "claim": "A required field whose value is zero can still be present and valid.",
+    "correct": true
+  },
+  "week-16": {
+    "prompt": "Predict the majority binary class. Break ties in favor of 0. Return None for no labels.",
+    "lesson": "A constant classifier gives an interpretable cost floor for a new project. Fit the majority on training data so validation outcomes do not influence it.",
+    "hint": "Compare twice the number of ones with the total number of labels.",
+    "setup": "def majority(labels):\n    return ...",
+    "project": "Evaluate the constant baseline on a rare-event task. Report accuracy and minority recall together.",
+    "solution": "def majority(labels):\n    return int(2*sum(labels)>len(labels)) if labels else None",
+    "claim": "Predicting the majority class can give high accuracy with zero recall on a rare positive class.",
+    "correct": true
+  },
+  "week-17": {
+    "prompt": "Given (name, available_at) pairs, return names available by cutoff, inclusive, in input order.",
+    "lesson": "An event timestamp and ingestion timestamp answer different questions. A delayed feature cannot be used until its value actually arrives.",
+    "hint": "Filter on the second field before collecting names.",
+    "setup": "def available(features, cutoff):\n    return ...",
+    "project": "Build a point-in-time join with two revisions to one record. Verify that a later correction cannot rewrite the original prediction.",
+    "solution": "def available(features, cutoff):\n    return [name for name,t in features if t<=cutoff]",
+    "claim": "A feature recorded after prediction is safe to use whenever the underlying event happened earlier.",
+    "correct": false
+  },
+  "week-18": {
+    "prompt": "Return the 1-based end of the first run of n consecutive rates strictly above limit. Return None if absent. Assume n is positive.",
+    "lesson": "A consecutive-window rule trades reaction speed for resistance to isolated spikes. A healthy window resets the streak.",
+    "hint": "Increment on a breach, otherwise reset to zero. Stop when the streak reaches n.",
+    "setup": "def breach(rates, limit, n):\n    return ...",
+    "project": "Replay a brief spike and a sustained incident through two alert policies. Report false alarms and minutes to rollback.",
+    "solution": "def breach(rates, limit, n):\n    run=0\n    for i,r in enumerate(rates,1):\n        run=run+1 if r>limit else 0\n        if run==n: return i\n    return None",
+    "claim": "Requiring consecutive breaches can delay the response to a sustained incident.",
+    "correct": true
+  },
+  "week-19": {
+    "prompt": "Return 1 if any of the first k recommendations is relevant, else 0. Assume nonnegative k.",
+    "lesson": "A hit rate counts successful sessions. It ignores later relevant results after the first success. Precision rewards additional relevant items.",
+    "hint": "Check the intersection of the truncated ranking with the target set.",
+    "setup": "def hit_at(ranked, relevant, k):\n    return ...",
+    "project": "Create two rankings with equal hit rate but different precision. Explain which measure suits a single-click search page.",
+    "solution": "def hit_at(ranked, relevant, k):\n    return int(bool(set(ranked[:k]).intersection(relevant)))",
+    "claim": "Moving a second relevant item into the top three always increases hit rate at three.",
+    "correct": false
+  },
+  "week-20": {
+    "prompt": "Return the weighted average of (score, nonnegative weight) rows. Return None when total weight vanishes.",
+    "lesson": "A report must state what each unit of weight represents. Giving equal weight to small and large groups estimates the average group instead of the average individual.",
+    "hint": "Sum the weights separately. Divide once after accumulating the products.",
+    "setup": "def weighted(rows):\n    return ...",
+    "project": "Publish a miniature reproducible report with raw counts, aggregation code and a test that splitting a group leaves its overall contribution unchanged.",
+    "solution": "def weighted(rows):\n    w=sum(n for _,n in rows)\n    return sum(s*n for s,n in rows)/w if w else None",
+    "claim": "Splitting one group into two equal-score groups with the same combined weight preserves the weighted average.",
+    "correct": true
+  },
+  "dsa-01": {
+    "prompt": "Count index pairs i < j that sum to target. Preserve multiplicity.",
+    "lesson": "Scanning left to right assigns every pair to its right endpoint. Looking up the complement before insertion prevents an item from pairing with itself.",
+    "hint": "Keep counts rather than just membership. Add the previous complement frequency.",
+    "setup": "def pair_count(xs, target):\n    return ...",
+    "project": "Compare the streaming method with a double loop on 100 short lists containing duplicates. Explain the memory tradeoff.",
+    "solution": "def pair_count(xs, target):\n    freq={}\n    n=0\n    for x in xs:\n        n+=freq.get(target-x,0)\n        freq[x]=freq.get(x,0)+1\n    return n",
+    "claim": "You can always insert a value into the frequency table before looking up its complement without adjusting the count.",
+    "correct": false
+  },
+  "dsa-02": {
+    "prompt": "Return every zero-based index whose strictly left and right sums are equal.",
+    "lesson": "An inclusive prefix contains the pivot itself. Subtracting both the preceding sum and current item from the total isolates the strict right side.",
+    "hint": "Carry one left sum. Test the equality before adding the current item.",
+    "setup": "def pivots(xs):\n    return ...",
+    "project": "Generalize to a stream with a known total. Explain what you would need to retain if the total were unknown.",
+    "solution": "def pivots(xs):\n    total=sum(xs)\n    left=0\n    out=[]\n    for i,x in enumerate(xs):\n        if left==total-left-x: out.append(i)\n        left+=x\n    return out",
+    "claim": "The right sum at a pivot excludes both the strict left prefix and the pivot value.",
+    "correct": true
+  },
+  "dsa-03": {
+    "prompt": "For sorted xs return the minimum absolute gap between a distinct-index pair sum and target. Return None for fewer than two items.",
+    "lesson": "If the sum is too small, pairing the same left endpoint with anything smaller only worsens the gap. This justifies discarding that endpoint.",
+    "hint": "Record the current error before moving the lower or upper pointer.",
+    "setup": "def closest(xs, target):\n    return ...",
+    "project": "Return the actual pair as well. Choose a tie rule and test it against an exhaustive search.",
+    "solution": "def closest(xs, target):\n    i,j=0,len(xs)-1\n    best=None\n    while i<j:\n        d=xs[i]+xs[j]-target\n        best=abs(d) if best is None else min(best,abs(d))\n        if d<0: i+=1\n        else: j-=1\n    return best",
+    "claim": "If a sorted pair sum is too small, moving the upper pointer inward with the lower index fixed cannot increase the sum.",
+    "correct": true
+  },
+  "dsa-04": {
+    "prompt": "Return the longest substring length with at most k distinct characters. Assume k is nonnegative.",
+    "lesson": "A set forgets duplicates too early when the left endpoint moves. Counts tell you exactly when a character leaves the window.",
+    "hint": "Shrink while the count dictionary has too many keys. Remove zero counts.",
+    "setup": "def distinct(text, k):\n    return ...",
+    "project": "Return the earliest maximizing substring. Justify linear time by counting advances of both pointers.",
+    "solution": "def distinct(text, k):\n    left=best=0\n    counts={}\n    for i,c in enumerate(text):\n        counts[c]=counts.get(c,0)+1\n        while len(counts)>k:\n            x=text[left]\n            left+=1\n            counts[x]-=1\n            if not counts[x]: del counts[x]\n        best=max(best,i-left+1)\n    return best",
+    "claim": "Removing one copy of a repeated character always reduces the number of distinct characters in a window.",
+    "correct": false
+  },
+  "dsa-05": {
+    "prompt": "Validate matched parentheses and square brackets. Ignore other characters.",
+    "lesson": "Nested delimiters close in reverse order. A count alone accepts crossed pairs because it discards ordering.",
+    "hint": "Push the expected closer on a stack. Reject an unmatched closer immediately.",
+    "setup": "def balanced(text):\n    return ...",
+    "project": "Extend the parser to report the first incorrect index. Define a useful diagnostic for unclosed brackets.",
+    "solution": "def balanced(text):\n    stack=[]\n    pairs={'(':')','[':']'}\n    for c in text:\n        if c in pairs: stack.append(pairs[c])\n        elif c in ')]' and (not stack or stack.pop()!=c): return False\n    return not stack",
+    "claim": "An equal number of opening and closing brackets guarantees valid nesting.",
+    "correct": false
+  },
+  "dsa-06": {
+    "prompt": "Return the index of the nearest strictly smaller value to the left of each item. Use -1 if absent.",
+    "lesson": "A larger or equal earlier item is dominated by the current item for every future query. Removing it once keeps total stack work linear.",
+    "hint": "Pop while the top value is at least the current value. Push indices.",
+    "setup": "def previous_smaller(xs):\n    return ...",
+    "project": "Use nearest-smaller indices on both sides to find the largest histogram rectangle. Include a height plateau.",
+    "solution": "def previous_smaller(xs):\n    stack=[]\n    out=[]\n    for i,x in enumerate(xs):\n        while stack and xs[stack[-1]]>=x: stack.pop()\n        out.append(stack[-1] if stack else -1)\n        stack.append(i)\n    return out",
+    "claim": "For a strictly smaller neighbor query, an equal value at the top of the stack must be popped.",
+    "correct": true
+  },
+  "dsa-07": {
+    "prompt": "Start at index 0. Each link points to another valid index or None. Return cycle length or zero for an empty or terminating chain.",
+    "lesson": "A repeated node marks a closed walk. Subtract its first visit step from the current step to exclude the incoming tail.",
+    "hint": "Record each visited index with its step number before following its link.",
+    "setup": "def cycle_length(links):\n    return ...",
+    "project": "Find the cycle length with constant auxiliary space. Show why a long tail does not affect the length.",
+    "solution": "def cycle_length(links):\n    seen={}\n    i=0 if links else None\n    while i is not None and i not in seen:\n        seen[i]=len(seen)\n        i=links[i]\n    return 0 if i is None else len(seen)-seen[i]",
+    "claim": "Adding nodes to the tail before a cycle does not change the cycle length.",
+    "correct": true
+  },
+  "dsa-08": {
+    "prompt": "Count occurrences of x in a sorted list using logarithmic search.",
+    "lesson": "The first index greater than the target ends its equal range. Subtract the first index at least equal to the target. Missing keys make those boundaries coincide.",
+    "hint": "Use bisect_left and bisect_right on the same list.",
+    "setup": "def occurrences(xs, x):\n    return ...",
+    "project": "Implement both bounds without library calls. Trace each half-open interval for a list of identical values.",
+    "solution": "def occurrences(xs, x):\n    from bisect import bisect_left, bisect_right\n    return bisect_right(xs,x)-bisect_left(xs,x)",
+    "claim": "A missing target must have distinct lower and upper insertion boundaries.",
+    "correct": false
+  },
+  "dsa-09": {
+    "prompt": "Machines produce one unit every t days for each positive t in nonempty times. Return the earliest integer day reaching goal.",
+    "lesson": "Completed units increase monotonically with the day. The fastest machine alone gives a feasible upper bound.",
+    "hint": "Sum each floor division at the midpoint. Keep the feasible midpoint as a candidate.",
+    "setup": "def first_day(times, goal):\n    return ...",
+    "project": "Add delayed machine start times. Prove feasibility remains monotone and derive a new upper bound.",
+    "solution": "def first_day(times, goal):\n    lo,hi=0,min(times)*goal\n    while lo<hi:\n        mid=(lo+hi)//2\n        if sum(mid//t for t in times)>=goal: hi=mid\n        else: lo=mid+1\n    return lo",
+    "claim": "If production is feasible by day d, it is still feasible by day d+1 under the stated model.",
+    "correct": true
+  },
+  "dsa-10": {
+    "prompt": "A tree maps nodes to child lists. Return the maximum number of nodes at any one depth. None means empty.",
+    "lesson": "A breadth-first frontier represents a single depth only at a level boundary. Measuring a partially updated queue can mix two levels.",
+    "hint": "Build the whole next frontier separately with a nested comprehension.",
+    "setup": "def width(tree, root):\n    return ...",
+    "project": "Return the shallowest level of maximum width. Construct a tree whose temporary queue size is larger than its true width.",
+    "solution": "def width(tree, root):\n    level=[] if root is None else [root]\n    best=0\n    while level:\n        best=max(best,len(level))\n        level=[v for u in level for v in tree.get(u,[])]\n    return best",
+    "claim": "The largest queue size during a partially processed level is always the tree width.",
+    "correct": false
+  },
+  "dsa-11": {
+    "prompt": "Sum BST keys in the inclusive range. Nodes are (key, left, right) or None. Keys are unique.",
+    "lesson": "Subtrees inherit bounds from the root. When a key is too small, every left descendant is also too small, so that branch can be skipped.",
+    "hint": "Recurse left only above lo and right only below hi.",
+    "setup": "def range_sum(tree, lo, hi):\n    return ...",
+    "project": "Implement an iterative traversal that survives a deeply skewed tree. Compare visited node counts with a complete scan.",
+    "solution": "def range_sum(tree, lo, hi):\n    if tree is None: return 0\n    x,l,r=tree\n    return (x if lo<=x<=hi else 0)+(range_sum(l,lo,hi) if x>lo else 0)+(range_sum(r,lo,hi) if x<hi else 0)",
+    "claim": "A BST subtree strictly below the lower bound contributes nothing to the range sum.",
+    "correct": true
+  },
+  "dsa-12": {
+    "prompt": "Merging two runs costs their combined size. Return the minimum total cost to reduce all runs to one.",
+    "lesson": "A run merged early contributes its size again in later merges. Putting the smallest runs deepest minimizes repeated cost.",
+    "hint": "Pop the two smallest values from a min heap, then push their sum back.",
+    "setup": "def merge_cost(sizes):\n    return ...",
+    "project": "Compare optimal and arrival-order merging on highly unequal file sizes. Count total bytes rewritten.",
+    "solution": "def merge_cost(sizes):\n    import heapq as h\n    q=list(sizes)\n    h.heapify(q)\n    cost=0\n    while len(q)>1:\n        x=h.heappop(q)+h.heappop(q)\n        cost+=x\n        h.heappush(q,x)\n    return cost",
+    "claim": "For unequal file sizes, merging the two largest first always minimizes the total merge cost.",
+    "correct": false
+  },
+  "dsa-13": {
+    "prompt": "Return the total length of a union of half-open intervals, counting overlaps once.",
+    "lesson": "Sorting by start time makes the covered right endpoint sufficient. A contained interval must never shrink this endpoint.",
+    "hint": "Add only the part after the larger of the start and the old endpoint.",
+    "setup": "def covered(spans):\n    return ...",
+    "project": "Compute the uncovered time inside a shift after clipping meetings to the shift boundaries.",
+    "solution": "def covered(spans):\n    end=float('-inf')\n    total=0\n    for a,b in sorted(spans):\n        total+=max(0,b-max(end,a))\n        end=max(end,b)\n    return total",
+    "claim": "A fully contained interval can shorten the right endpoint of the current covered union.",
+    "correct": false
+  },
+  "dsa-14": {
+    "prompt": "Find the minimum number of points hitting every closed interval. Return the count.",
+    "lesson": "Placing a point at the first finishing endpoint leaves the most room to hit later intervals. A shared endpoint hits both closed intervals.",
+    "hint": "Sort by end. Add a point only when the next start exceeds the last point.",
+    "setup": "def stabs(spans):\n    return ...",
+    "project": "Return the inspection times as well. Show why sorting by earliest start can give a worse answer.",
+    "solution": "def stabs(spans):\n    p=float('-inf')\n    n=0\n    for a,b in sorted(spans,key=lambda t:t[1]):\n        if a>p: p,n=b,n+1\n    return n",
+    "claim": "One point at 3 hits both closed intervals [1,3] and [3,5].",
+    "correct": true
+  },
+  "dsa-15": {
+    "prompt": "Return the number of reachable nodes including start in a directed adjacency list. Missing keys are sinks.",
+    "lesson": "Different paths can reach the same vertex. Marking a vertex when it enters the frontier bounds duplicate work and breaks cycles.",
+    "hint": "Start with a singleton seen set and add unseen neighbors to a stack.",
+    "setup": "def reachable(graph, start):\n    return ...",
+    "project": "Simulate an outage in a dependency graph. Report affected services by distance from the failed node.",
+    "solution": "def reachable(graph, start):\n    seen={start}\n    q=[start]\n    while q:\n        for v in graph.get(q.pop(),[]):\n            if v not in seen: seen.add(v); q.append(v)\n    return len(seen)",
+    "claim": "Marking a vertex when enqueuing it prevents a second predecessor from enqueuing it again.",
+    "correct": true
+  },
+  "dsa-16": {
+    "prompt": "For directed edges (u,v) among vertices 0 through n−1 return all zero-indegree vertices in increasing order.",
+    "lesson": "A source has no prerequisites. A nonempty graph with no sources must contain a cycle, but one source alone cannot certify acyclicity.",
+    "hint": "Collect all destinations, then filter the entire vertex range.",
+    "setup": "def sources(n, edges):\n    return ...",
+    "project": "Schedule prerequisite layers in parallel. Identify unscheduled vertices and distinguish cycles from nodes downstream of cycles.",
+    "solution": "def sources(n, edges):\n    incoming={v for u,v in edges}\n    return [i for i in range(n) if i not in incoming]",
+    "claim": "One vertex with no incoming edges proves the entire directed graph is acyclic.",
+    "correct": false
+  },
+  "dsa-17": {
+    "prompt": "Count ordered ways to climb n steps using strides of 1 or 2. Include one empty walk.",
+    "lesson": "Partition paths by their last stride. These cases are disjoint, so their counts add. Only the two preceding states are needed.",
+    "hint": "Initialize the counts for zero and one to 1. Update both values together.",
+    "setup": "def stairs(n):\n    return ...",
+    "project": "Forbid selected landing steps. Explain how a blocked step changes the recurrence and test consecutive blocked steps.",
+    "solution": "def stairs(n):\n    a,b=1,1\n    for _ in range(n): a,b=b,a+b\n    return a",
+    "claim": "The empty walk is needed as a base case when counting ways to land exactly on a step.",
+    "correct": true
+  },
+  "dsa-18": {
+    "prompt": "Return the minimum number of positive coins needed for target with unlimited reuse. Return None if unreachable.",
+    "lesson": "Unbounded reuse allows a transition from a state already updated with the same coin. For a single-use item that transition would be invalid.",
+    "hint": "Build amounts upward from zero. Use infinity internally for unreachable totals.",
+    "setup": "def fewest(coins, target):\n    return ...",
+    "project": "Recover one minimum combination. Exhibit a denomination set where largest-first selection fails.",
+    "solution": "def fewest(coins, target):\n    dp=[0]+[float('inf')]*target\n    for i in range(1,target+1):\n        for c in coins:\n            if c<=i: dp[i]=min(dp[i],1+dp[i-c])\n    return dp[target] if dp[target]<=target else None",
+    "claim": "The same upward update order always enforces the rule that each item can be used at most once.",
+    "correct": false
+  },
+  "dsa-19": {
+    "prompt": "Count nonempty palindromic substrings by position, including repeated text.",
+    "lesson": "Each palindrome has one center, either a character or a gap. Expanding around both kinds enumerates repeated occurrences exactly once.",
+    "hint": "Start each expansion with right equal to left or left plus one. Stop on mismatch.",
+    "setup": "def count_pal(s):\n    return ...",
+    "project": "Compare counting positions with counting unique strings. Derive a worst-case input for center expansion.",
+    "solution": "def count_pal(s):\n    n=0\n    for i in range(len(s)):\n        for j in (i,i+1):\n            l,r=i,j\n            while l>=0 and r<len(s) and s[l]==s[r]:\n                n+=1\n                l-=1\n                r+=1\n    return n",
+    "claim": "Expanding around characters alone finds every even-length palindrome.",
+    "correct": false
+  },
+  "dsa-20": {
+    "prompt": "Find the longest nondecreasing subsequence length, allowing equal neighbors.",
+    "lesson": "For each length the smallest tail leaves the most future choices. An equal value may extend the sequence, so replace the first strictly larger tail.",
+    "hint": "Use bisect_right on the current tails.",
+    "setup": "def nondecreasing(xs):\n    return ...",
+    "project": "Reconstruct a valid subsequence with predecessor indices. Give an input where the final tail array itself is invalid.",
+    "solution": "def nondecreasing(xs):\n    from bisect import bisect_right\n    tails=[]\n    for x in xs:\n        i=bisect_right(tails,x)\n        if i==len(tails): tails.append(x)\n        else: tails[i]=x\n    return len(tails)",
+    "claim": "Equal values can extend a nondecreasing subsequence.",
+    "correct": true
+  },
+  "lab-broadcasting": {
+    "prompt": "Multiply each matrix column by its corresponding factor. Return None if any row width differs.",
+    "lesson": "Broadcasting pairs dimensions from the right. A vector scales columns of a matrix. Scaling rows requires a column-shaped vector.",
+    "hint": "Validate all widths before using zip, which would otherwise silently truncate.",
+    "setup": "def scale(rows, factors):\n    return ...",
+    "project": "Compare row and column scaling on a square matrix where both shapes work. Demonstrate the silent axis mistake with NumPy.",
+    "solution": "def scale(rows, factors):\n    if any(len(r)!=len(factors) for r in rows): return None\n    return [[x*f for x,f in zip(r,factors)] for r in rows]",
+    "claim": "A one-dimensional vector always scales the rows of a square NumPy matrix when multiplied elementwise.",
+    "correct": false
+  },
+  "lab-linear-algebra": {
+    "prompt": "Return the component of a perpendicular to nonzero b. Use None for a zero direction.",
+    "lesson": "Removing a projection leaves a vector whose dot product with the direction vanishes. Scaling the direction by a nonzero constant cannot change the residual.",
+    "hint": "Subtract b multiplied by the dot product divided by the squared norm of b.",
+    "setup": "def orthogonal(a, b):\n    return ...",
+    "project": "Construct an orthogonal basis from two independent vectors. Detect a nearly dependent input with a tolerance.",
+    "solution": "def orthogonal(a, b):\n    d=sum(v*v for v in b)\n    if not d: return None\n    k=sum(x*y for x,y in zip(a,b))/d\n    return [x-k*y for x,y in zip(a,b)]",
+    "claim": "Multiplying a projection direction by −2 leaves the orthogonal residual unchanged.",
+    "correct": true
+  },
+  "lab-calculus": {
+    "prompt": "Use samples at x, x+h and x−h to return the forward and centered derivative estimates as a pair. Assume h > 0.",
+    "lesson": "Symmetric differences cancel the leading even-order term. Making the step too small can instead amplify rounding errors in the subtraction.",
+    "hint": "The forward interval has width h and the symmetric interval has width 2h.",
+    "setup": "def slope(fx, plus, minus, h):\n    return ...",
+    "project": "Measure both errors for the sine function as h drops from 1 to 1e-14. Locate the most accurate step.",
+    "solution": "def slope(fx, plus, minus, h):\n    return (plus-fx)/h,(plus-minus)/(2*h)",
+    "claim": "The smallest representable positive finite-difference step always gives the most accurate slope.",
+    "correct": false
+  },
+  "lab-probability-statistics": {
+    "prompt": "Return unbiased sample variance for independent observations, or None for fewer than two observations.",
+    "lesson": "Estimating the mean forces the centered deviations to sum to zero. This removes one degree of freedom, so the variance divisor is one less than the sample size.",
+    "hint": "Compute the sample mean before accumulating squared deviations.",
+    "setup": "def sample_var(values):\n    return ...",
+    "project": "Draw many samples of size four. Compare both variance divisors with the population variance using a fixed seed.",
+    "solution": "def sample_var(values):\n    n=len(values)\n    if n<2: return None\n    m=sum(values)/n\n    return sum((x-m)**2 for x in values)/(n-1)",
+    "claim": "Once a sample mean is fitted, the centered deviations must sum to zero.",
+    "correct": true
+  },
+  "lab-dev-setup-tooling": {
+    "prompt": "Return sorted name==version strings from a dictionary, excluding entries with missing or empty versions.",
+    "lesson": "A package name can resolve to different builds as the index changes. Pinning direct versions helps repeat an environment, while transitive versions and platform details still matter.",
+    "hint": "Sort package names first and filter empty version strings.",
+    "setup": "def pins(packages):\n    return ...",
+    "project": "Compare two environment manifests and report missing, extra and changed packages separately. Include the interpreter version.",
+    "solution": "def pins(packages):\n    return [f'{k}=={packages[k]}' for k in sorted(packages) if packages[k]]",
+    "claim": "Recording only direct package versions guarantees identical transitive versions on every platform.",
+    "correct": false
+  },
+  "lab-git": {
+    "prompt": "Apply a dictionary of file edits to a copy of the index. None means deletion. Missing deletions are harmless.",
+    "lesson": "Staging captures content at the moment it is added. A later working-tree edit has no effect on that indexed snapshot until staged again.",
+    "hint": "Copy the dictionary first. For deletions use pop with a default.",
+    "setup": "def staged(index, changes):\n    return ...",
+    "project": "Simulate staging two files, editing one again and committing. Show the index, working tree and commit as three snapshots.",
+    "solution": "def staged(index, changes):\n    out=index.copy()\n    for path,value in changes.items():\n        if value is None: out.pop(path,None)\n        else: out[path]=value\n    return out",
+    "claim": "Editing a tracked file after staging can make its working copy differ from its indexed version.",
+    "correct": true
+  },
+  "lab-from-scratch": {
+    "prompt": "Take one full-batch gradient step on mean squared error for (x,y) rows. Return (new slope, new intercept), unchanged for empty input.",
+    "lesson": "The intercept shifts every fitted value equally. Its gradient averages signed residuals. The slope gradient weights those residuals by x, making the choice of feature units important.",
+    "hint": "Freeze the old parameters while computing both sums. Multiply each sum by twice the learning rate divided by batch size.",
+    "setup": "def step(rows, w, b, rate):\n    return ...",
+    "project": "Fit rent against area on a small training split. Compare held-out MAE with a constant median. Report how rescaling area changes the stable learning rate.",
+    "solution": "def step(rows, w, b, rate):\n    if not rows: return w,b\n    r=[(x,w*x+b-y) for x,y in rows]\n    k=2*rate/len(rows)\n    return w-k*sum(x*e for x,e in r),b-k*sum(e for _,e in r)",
+    "claim": "A row with x equal to zero can never affect the gradient of the intercept.",
+    "correct": false
+  },
+  "lab-trees": {
+    "prompt": "Compute Gini impurity for any list of class labels, returning 0 for an empty node.",
+    "lesson": "Impurity is the chance that two independent draws with replacement have different classes. It vanishes for a pure leaf and rises when class mass spreads out.",
+    "hint": "Subtract the sum of squared class frequencies from one.",
+    "setup": "def gini(labels):\n    return ...",
+    "project": "Enumerate all midpoint thresholds for a single feature. Compare weighted child impurities and reject empty leaves.",
+    "solution": "def gini(labels):\n    from collections import Counter\n    return 1-sum((n/len(labels))**2 for n in Counter(labels).values()) if labels else 0",
+    "claim": "A pure node has zero probability of disagreement between two independent label draws.",
+    "correct": true
+  },
+  "lab-theory-metrics": {
+    "prompt": "Return (TP, FP, FN, TN) for equal-length binary labels and scores. Include scores equal to threshold.",
+    "lesson": "Lowering a threshold adds positives. Recall cannot decrease on a fixed labeled dataset, while precision may move in either direction.",
+    "hint": "Pair each truth value with a Boolean decision and count the four combinations.",
+    "setup": "def counts(truth, scores, threshold):\n    return ...",
+    "project": "Sweep all unique validation scores. Choose the highest recall subject to precision of at least 0.8 and handle an infeasible constraint.",
+    "solution": "def counts(truth, scores, threshold):\n    pairs=list(zip(truth,[s>=threshold for s in scores]))\n    return tuple(pairs.count(p) for p in [(1,True),(0,True),(1,False),(0,False)])",
+    "claim": "On a fixed binary dataset with positives, lowering a threshold cannot decrease recall.",
+    "correct": true
+  },
+  "lab-pipeline-mastery": {
+    "prompt": "Transform test using training mean and population standard deviation. Use scale 1 for constant training data. Return None if training is empty.",
+    "lesson": "Validation rows represent future inputs. Including their distribution in the fitted scale leaks information even if labels stay hidden.",
+    "hint": "Estimate both statistics on train alone. Apply the same offset to every test row.",
+    "setup": "def standardize(train, test):\n    return ...",
+    "project": "Insert an extreme held-out point. Demonstrate that it cannot change the transformed values of previously seen rows.",
+    "solution": "def standardize(train, test):\n    if not train: return None\n    m=sum(train)/len(train)\n    s=(sum((x-m)**2 for x in train)/len(train))**0.5\n    return [(x-m)/(s or 1) for x in test]",
+    "claim": "Including validation features in a fitted scaler is harmless whenever their labels are hidden.",
+    "correct": false
+  },
+  "lab-week-4-5-fundamentals": {
+    "prompt": "Return a list of ReLU input gradients using derivative zero at the origin. Inputs have equal length.",
+    "lesson": "A positive preactivation passes through the upstream gradient, even if the gradient itself is negative. The gate depends on the forward value.",
+    "hint": "Zip the two vectors. Mask the upstream vector using z > 0.",
+    "setup": "def backward(z, upstream):\n    return ...",
+    "project": "Compare gradient flow in ReLU and leaky ReLU on a batch of negative preactivations. Explain the behavior at zero.",
+    "solution": "def backward(z, upstream):\n    return [g if x>0 else 0 for x,g in zip(z,upstream)]",
+    "claim": "ReLU always blocks negative upstream gradients regardless of the forward activation.",
+    "correct": false
+  },
+  "lab-training-loop": {
+    "prompt": "Combine (mean gradient, example count) batches into one per-example mean. Return None if total count is zero.",
+    "lesson": "A short final minibatch should carry proportionally less weight. Averaging the batch means equally changes the effective objective.",
+    "hint": "Recover each batch sum first, then divide by the total number of examples.",
+    "setup": "def accumulate(batches):\n    return ...",
+    "project": "Compare the weight update from a full PyTorch batch with uneven microbatches. Freeze randomness and compare gradients before stepping.",
+    "solution": "def accumulate(batches):\n    n=sum(k for g,k in batches)\n    return sum(g*k for g,k in batches)/n if n else None",
+    "claim": "A minibatch with one example and a minibatch with nine examples should have equal weight in the per-example mean.",
+    "correct": false
+  },
+  "lab-week-6-7-pytorch-cnns": {
+    "prompt": "Return the count of valid window starts after symmetric padding, with positive stride and unit dilation.",
+    "lesson": "The final legal start leaves exactly enough positions for the kernel. A partial window is discarded. Padding extends both sides.",
+    "hint": "Subtract kernel width from padded width, use floor division by stride, then include start zero.",
+    "setup": "def out_width(n, kernel, stride, pad):\n    return ...",
+    "project": "Trace a two-layer image model from input to flattening. Verify each spatial dimension against a real forward pass.",
+    "solution": "def out_width(n, kernel, stride, pad):\n    return max(0,1+(n+2*pad-kernel)//stride)",
+    "claim": "A filter that exactly fits the padded input has one valid starting position.",
+    "correct": true
+  },
+  "lab-week-9-11-sequences-transformers": {
+    "prompt": "Return stable softmax probabilities for only the first visible logits. Return [] when none are visible.",
+    "lesson": "Normalization couples every allowed score. Including a hidden maximum in the numerical shift can make all allowed exponentials underflow.",
+    "hint": "Slice first, then subtract the largest allowed score before exponentiation.",
+    "setup": "def weights(logits, visible):\n    return ...",
+    "project": "Build a triangular attention matrix. Verify each row sums to one and future tokens have exactly zero mass.",
+    "solution": "def weights(logits, visible):\n    from math import exp\n    xs=logits[:visible]\n    if not xs: return []\n    m=max(xs)\n    e=[exp(x-m) for x in xs]\n    s=sum(e)\n    return [x/s for x in e]",
+    "claim": "Including a huge masked logit in the maximum can cause numerical underflow for all visible scores.",
+    "correct": true
+  },
+  "lab-recurrence": {
+    "prompt": "Compute how much of a unit initial state survives steps updates of a scalar linear recurrence with zero input.",
+    "lesson": "Backpropagating through repeated linear updates multiplies the same local derivative. Magnitudes below one decay, while negative factors alternate sign.",
+    "hint": "Start at one. Multiply by the factor once per step.",
+    "setup": "def memory(factor, steps):\n    return ...",
+    "project": "Compare gradient magnitudes after 50 steps for coefficients 0.9, 1 and 1.1. Explain which regimes need intervention.",
+    "solution": "def memory(factor, steps):\n    return factor**steps",
+    "claim": "A negative recurrence coefficient always causes the state magnitude to grow.",
+    "correct": false
+  },
+  "lab-transformer": {
+    "prompt": "Normalize one token across its features with population variance and positive eps inside the square root.",
+    "lesson": "Feature normalization is local to one token. Mixing neighboring tokens into the statistics would make a causal representation depend on its future.",
+    "hint": "Center first, average squared deviations, and add eps before taking the square root.",
+    "setup": "def norm(row, eps):\n    return ...",
+    "project": "Compare normalization before and after a residual connection. Show which path preserves an exact identity when the sublayer returns zero.",
+    "solution": "def norm(row, eps):\n    if not row: return []\n    m=sum(row)/len(row)\n    v=sum((x-m)**2 for x in row)/len(row)\n    return [(x-m)/(v+eps)**0.5 for x in row]",
+    "claim": "Normalizing each token across its own features leaves it independent of other tokens during normalization.",
+    "correct": true
+  },
+  "lab-week-8-13-modern-dl": {
+    "prompt": "Return a vector of unit Euclidean length. Return None for a zero vector.",
+    "lesson": "Dot products mix direction and magnitude. Unit scaling isolates orientation, which can change nearest-neighbor rankings.",
+    "hint": "Compute the square root of the squared-coordinate sum. Guard zero before dividing.",
+    "setup": "def unit(vector):\n    return ...",
+    "project": "Construct a search query and two candidates whose ordering reverses after unit scaling. Describe when magnitude is informative.",
+    "solution": "def unit(vector):\n    n=sum(x*x for x in vector)**0.5\n    return [x/n for x in vector] if n else None",
+    "claim": "Multiplying one candidate vector by a positive constant always changes its cosine similarity.",
+    "correct": false
+  },
+  "lab-week-6-8-regularization": {
+    "prompt": "Take a gradient step on the penalty alone, equal to one half times penalty times squared weight. Return the updated weight.",
+    "lesson": "The derivative of the quadratic penalty is proportional to the weight. With a small positive step this shrinks positive and negative values toward zero.",
+    "hint": "Subtract rate times penalty times w from w.",
+    "setup": "def decay(w, rate, penalty):\n    return ...",
+    "project": "Trace 20 updates with and without a penalty under the same data gradient. Compare validation loss and weight magnitude.",
+    "solution": "def decay(w, rate, penalty):\n    return w*(1-rate*penalty)",
+    "claim": "A small positive quadratic penalty step moves a negative weight toward zero.",
+    "correct": true
+  },
+  "lab-sql": {
+    "prompt": "Return the dense descending rank of each score in input order. Equal scores share a rank with no gaps.",
+    "lesson": "Dense rank counts distinct larger values plus one. Row number instead distinguishes individual rows, which requires a deterministic tie breaker.",
+    "hint": "Map distinct scores sorted from largest to smallest to ranks starting at one.",
+    "setup": "def ranks(scores):\n    return ...",
+    "project": "Reproduce the ranks with SQLite DENSE_RANK over a department partition. Restore input order and compare with RANK.",
+    "solution": "def ranks(scores):\n    rank={x:i for i,x in enumerate(sorted(set(scores),reverse=True),1)}\n    return [rank[x] for x in scores]",
+    "claim": "Three tied leaders must have three different dense ranks.",
+    "correct": false
+  },
+  "lab-pipelines-orchestration": {
+    "prompt": "Return missing integer day partitions in an inclusive date range, sorted ascending.",
+    "lesson": "A successful latest run can hide earlier gaps. Compare observed keys with an expected calendar before declaring a backfill complete.",
+    "hint": "Build a set of existing keys. Iterate through end plus one.",
+    "setup": "def missing(days, start, end):\n    return ...",
+    "project": "Simulate two interrupted backfills and replay only missing partitions. Verify that complete days remain unchanged.",
+    "solution": "def missing(days, start, end):\n    seen=set(days)\n    return [d for d in range(start,end+1) if d not in seen]",
+    "claim": "A successful latest partition proves all earlier partitions are present.",
+    "correct": false
+  },
+  "lab-spark": {
+    "prompt": "Return maximum partition size divided by average size, or None when total load is zero.",
+    "lesson": "A single large partition can dominate a stage even with modest total volume. Include idle partitions in the average to capture lost parallelism.",
+    "hint": "Multiply the largest partition by the number of partitions and divide by total load.",
+    "setup": "def imbalance(loads):\n    return ...",
+    "project": "Simulate salting a frequent key. Compare the worst partition and total records before and after partial aggregation.",
+    "solution": "def imbalance(loads):\n    return max(loads)*len(loads)/sum(loads) if sum(loads) else None",
+    "claim": "Three empty partitions and one busy partition give a maximum-to-mean load ratio of four.",
+    "correct": true
+  },
+  "lab-docker-serving": {
+    "prompt": "Return a list of inference batch sizes for n requests and positive maximum size.",
+    "lesson": "Batching amortizes model overhead across requests. A system that waits for full batches still needs a deadline for the final partial batch.",
+    "hint": "Use divmod and include the remainder only if positive.",
+    "setup": "def batches(n, size):\n    return ...",
+    "project": "Compare single-item and batched inference on fixed inputs. Preserve response order and measure tail latency.",
+    "solution": "def batches(n, size):\n    q,r=divmod(n,size)\n    return [size]*q+([r] if r else [])",
+    "claim": "Waiting only for a full batch can leave the final request waiting indefinitely.",
+    "correct": true
+  },
+  "lab-mlops-cloud": {
+    "prompt": "For two normalized histograms with matching bins, return total variation distance.",
+    "lesson": "A mass increase in one bin must be balanced by decreases elsewhere. Halving the sum of absolute changes prevents counting displaced probability twice.",
+    "hint": "Zip matching bins, sum absolute differences and divide by two.",
+    "setup": "def drift(base, live):\n    return ...",
+    "project": "Compare two windows with equal feature drift but different target quality. Explain why drift alone cannot prove model degradation.",
+    "solution": "def drift(base, live):\n    return sum(abs(x-y) for x,y in zip(base,live))/2",
+    "claim": "Any change in a feature histogram proves that model accuracy has decreased.",
+    "correct": false
+  },
+  "lab-power-design": {
+    "prompt": "Return effective sample size for equal clusters with design effect one plus (size minus one) times intracluster correlation rho.",
+    "lesson": "People in the same cluster can supply overlapping information. With perfect correlation each cluster contributes only one independent observation.",
+    "hint": "Divide total observations by the design effect. Keep fractional effective counts.",
+    "setup": "def effective(n, size, rho):\n    return ...",
+    "project": "Compare randomizing 50 shops with randomizing their customers. State how spillover changes your choice of assignment unit.",
+    "solution": "def effective(n, size, rho):\n    return n/(1+(size-1)*rho)",
+    "claim": "Perfect within-cluster correlation reduces the effective count to the number of equal-sized clusters.",
+    "correct": true
+  },
+  "lab-analysis-traps": {
+    "prompt": "Return total successes divided by total attempts from (successes, attempts) pairs. Return None for no attempts.",
+    "lesson": "The pooled rate weights strata by observed traffic. A shift toward a harder segment can reduce the aggregate even when each segment improves.",
+    "hint": "Sum the two columns separately before division.",
+    "setup": "def pooled(groups):\n    return ...",
+    "project": "Construct a two-segment reversal and show how using fixed traffic weights changes the conclusion.",
+    "solution": "def pooled(groups):\n    n=sum(b for a,b in groups)\n    return sum(a for a,b in groups)/n if n else None",
+    "claim": "The aggregate conversion rate must improve whenever each segment improves, even if traffic shares change.",
+    "correct": false
+  },
+  "lab-causal": {
+    "prompt": "Return the observed difference in means, treated minus control, from (treated, outcome) observations. Return None if either group is absent.",
+    "lesson": "Observed groups can differ before treatment. Their raw difference combines the effect with selection and needs assumptions before a causal interpretation.",
+    "hint": "Separate outcomes by the Boolean flag. Compute each mean using its own group size.",
+    "setup": "def contrast(rows):\n    return ...",
+    "project": "Simulate selection into treatment based on prior performance. Compare the raw contrast with the known simulated effect.",
+    "solution": "def contrast(rows):\n    t=[y for a,y in rows if a]\n    c=[y for a,y in rows if not a]\n    return sum(t)/len(t)-sum(c)/len(c) if t and c else None",
+    "claim": "Having observations in both groups is sufficient to interpret the difference in means as causal.",
+    "correct": false
+  },
+  "lab-forecasting": {
+    "prompt": "Return signed forecast errors, actual minus value lag steps earlier. Assume a positive lag.",
+    "lesson": "A forecast residual is only meaningful when the prediction used information available at its origin. The earliest lag positions have no eligible baseline.",
+    "hint": "Pair the suffix starting at lag with the original sequence.",
+    "setup": "def lag_errors(values, lag):\n    return ...",
+    "project": "Backtest lags one and seven on identical evaluation dates. Report both MAE and signed bias by weekday.",
+    "solution": "def lag_errors(values, lag):\n    return [x-y for x,y in zip(values[lag:],values)]",
+    "claim": "A lag-seven baseline needs earlier observations before it can score the first evaluation date.",
+    "correct": true
+  },
+  "lab-recommender-systems": {
+    "prompt": "Return the fraction of unique catalog items appearing in any recommendation list. Ignore unknown items. Return None for an empty catalog.",
+    "lesson": "Relevance and catalog exposure measure different outcomes. A popular-item baseline can score well on relevance while showing the same few items to everyone.",
+    "hint": "Flatten the lists into a set and intersect it with the unique catalog.",
+    "setup": "def coverage(lists, catalog):\n    return ...",
+    "project": "Compare a popularity list and a personalized list on coverage and reciprocal rank. State the cost of improving diversity.",
+    "solution": "def coverage(lists, catalog):\n    all_items=set(catalog)\n    shown={x for row in lists for x in row}\n    return len(shown & all_items)/len(all_items) if all_items else None",
+    "claim": "Recommending the same item to ten more people always increases catalog coverage.",
+    "correct": false
+  },
+  "lab-ml-system-design": {
+    "prompt": "Return queued requests after each interval, starting empty with constant per-interval service capacity.",
+    "lesson": "Unused service capacity expires. A traffic spike can create a queue even when average demand is below the available capacity.",
+    "hint": "Add arrivals to the previous queue, subtract service, and floor at zero.",
+    "setup": "def backlog(arrivals, capacity):\n    return ...",
+    "project": "Replay a burst with a replica warm-up delay. Find when the queue drains and estimate the extra capacity required.",
+    "solution": "def backlog(arrivals, capacity):\n    q=0\n    out=[]\n    for n in arrivals:\n        q=max(0,q+n-capacity)\n        out.append(q)\n    return out",
+    "claim": "An average arrival rate below service capacity rules out a temporary backlog.",
+    "correct": false
+  },
+  "lab-whiteboard-derivations": {
+    "prompt": "For y = Wx return the gradient of W as rows, given the input vector x and the output gradient delta.",
+    "lesson": "Each weight connects one input to one output. Its contribution is the upstream derivative for that output multiplied by its input coordinate.",
+    "hint": "Use one outer iteration per output and one inner iteration per input.",
+    "setup": "def outer(x, delta):\n    return ...",
+    "project": "Verify the orientation numerically with a rectangular weight matrix. Explain how to sum gradients over a batch.",
+    "solution": "def outer(x, delta):\n    return [[d*v for v in x] for d in delta]",
+    "claim": "A weight gradient for two outputs and three input features has two rows and three columns under the stated convention.",
+    "correct": true
+  },
+  "lab-behavioral-process": {
+    "prompt": "Return hours saved per period given seconds per task before and after, and number of tasks per period.",
+    "lesson": "An impressive percentage can hide a tiny baseline. Converting time savings to a common unit ties the improvement to actual use and exposes assumptions about volume.",
+    "hint": "Multiply the per-task difference by volume before converting seconds to hours.",
+    "setup": "def impact(before, after, volume):\n    return ...",
+    "project": "Write a project story with a measured baseline, a personal decision and a limitation. Recalculate impact at half the assumed volume.",
+    "solution": "def impact(before, after, volume):\n    return (before-after)*volume/3600",
+    "claim": "A large percentage speedup on a rare task can save fewer total hours than a small speedup on a frequent task.",
+    "correct": true
   }
 };

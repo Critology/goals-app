@@ -58,12 +58,8 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
     return box;
   }
   const read=()=>Review.snapshot().data?.lessons||{};
-  function history(){
-    try{return JSON.parse(localStorage.getItem("goals.opened.v1")||"{}");}catch{return {};}
-  }
-  function remember(id){
-    try{localStorage.setItem("goals.opened.v1",JSON.stringify({...history(),[id]:Date.now()}));}catch{}
-  }
+  function history(){return Object.fromEntries(models.map(m=>[m.id,Learning.get(m.id,"opened")]));}
+  function remember(id){Learning.put(id,"opened",Date.now());}
   const tab=name=>document.querySelector('[data-tab="'+name+'"]').click();
   function top(){document.querySelector("main").scrollTop=0;window.scrollTo(0,0);}
   function resource(r){
@@ -90,7 +86,7 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
   function topicRow(m,origin="course"){
     const row=node("div","topic-row");
     const text=button(m.title,()=>open(m.id,origin),"topic-name");
-    text.append(node("small","",m.track));
+    text.append(node("small","",[m.track,Learning.line(m.id)].filter(Boolean).join(" · ")));
     row.append(tile(m.icon,read()[m.id]),text);
     if(local)row.append(Notebooks.control(m.id,".ipynb ↗"));
     else row.append(button("Read →",()=>open(m.id,origin)));
@@ -156,6 +152,7 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
       node("div","topic-kicker",m.track+" · Week "+m.week),node("h2","page-title",m.title));
     if(local)root.append(Notebooks.control(id));
     root.append(resource(m.resource));
+    if(m.video)root.append(resource(m.video));
     const guide=node("article","lesson-text");
     guide.append(node("h3","",g.title),node("p","",g.theory));
     if(g.formula){
@@ -170,6 +167,7 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
     const answer=node("details","topic-more");
     answer.append(node("summary","","Show solution"),node("pre","",g.solution),node("p","","Expected result · "+g.expected),node("p","",g.explanation));
     guide.append(answer);
+    supplement(id,guide);
     if(!local)guide.append(download(id));
     const actions=node("div","lesson-actions");
     actions.append(mark(id,back));
@@ -178,6 +176,34 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
     }));
     root.append(guide,actions);top();
   }
+  function supplement(id,guide){
+    const x=companionLabs[id];
+    const d=node("details","topic-more lesson-text");
+    d.append(node("summary","","Practice · second problem"),node("p","",x.lesson),node("p","",x.prompt),node("pre","",x.setup));
+    for(const [label,text] of [["Hint",x.hint],["Solution",x.solution]]){
+      const step=node("details","topic-more");
+      step.append(node("summary","",label),node(label==="Hint"?"p":"pre","",text));d.append(step);
+    }
+    d.append(node("h3","","Challenge"),node("p","",x.project));
+    const quiz=node("section","concept-check"),result=node("p");
+    result.role="status";
+    const show=()=>{
+      const state=Learning.get(id,"concept");
+      result.textContent=state==="correct"?"Correct. "+x.lesson:state==="retry"?"Try a small example and answer again.":"";
+    };
+    quiz.append(node("h3","","Concept check"),node("p","",x.claim));
+    for(const option of [true,false]){
+      quiz.append(button(option?"True":"False",()=>{
+        const ok=option===x.correct;
+        if(!ok)flag(id);
+        Learning.put(id,"concept",ok?"correct":"retry");
+        show();
+      }));
+    }
+    show();quiz.append(result);d.append(quiz);
+    guide.append(d);
+    Learning.panel(id,guide);
+  }
   function session(id){
     const m=topicAtlas[id];
     if(!m)return;
@@ -185,20 +211,14 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
     const host=$("book-action");
     if(!local)host.append(download(id));
     host.append(resource(m.resource));
+    if(m.video)host.append(resource(m.video));
+    supplement(id,$("reading"));
     const footer=node("div","lesson-actions");
     footer.append(mark(id));
     $("reading").append(footer);
   }
-  const wrongKey="goals.revisit.v1";
-  function flagged(){
-    try{return JSON.parse(localStorage.getItem(wrongKey)||"{}");}catch{return {};}
-  }
-  function flag(id,failed=true){
-    if(!topicAtlas[id])return;
-    const next=flagged();
-    if(failed)next[id]=Date.now();else delete next[id];
-    try{localStorage.setItem(wrongKey,JSON.stringify(next));}catch{}
-  }
+  function flagged(){return Object.fromEntries(models.map(m=>[m.id,Learning.get(m.id,"weak")]));}
+  function flag(id,failed=true){Learning.put(id,"weak",failed?Date.now():0);}
   function errorCards(data){
     const errors=flagged();
     return models.filter(m=>errors[m.id]||data.states["guide/"+m.id]?.reps).map(m=>{
@@ -208,8 +228,8 @@ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',play:'M6 3l14 9-14 9z'};
     });
   }
   function concepts(host){
-    const weak=flagged();
-    const items=models.filter(m=>m.week<=current()||weak[m.id]||read()[m.id]||history()[m.id]);
+    const weak=flagged(),seen=history();
+    const items=models.filter(m=>m.week<=current()||weak[m.id]||read()[m.id]||seen[m.id]);
     items.sort((a,b)=>(weak[b.id]||0)-(weak[a.id]||0)||b.week-a.week);
     for(const m of items){
       const d=node("details","topic-more");

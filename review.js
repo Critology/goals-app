@@ -4,7 +4,7 @@ const Review = (() => {
   const path = "reviews.json", key = "goals.review.v1";
   const scheduler = FSRS.fsrs({enable_fuzz:false});
   const empty = () => ({custom:[],states:{},scores:[]});
-  let data, revision, remote, saving=false, mode="due", active, revealed=false, quiz, editId;
+  let data, revision, remote, background=false, saving=false, mode="due", active, revealed=false, quiz, editId;
   const cards = () => [...Academy.errorCards(data), ...data.custom, ...studyCards.filter(c=>data.states[c.id]?.reps || c.week <= (STATE?.course.current_week || (STATE?.course.total ? 20 : 1)))];
   const due = c => c.retry ? 0 : data.states[c.id]?.due ? Date.parse(data.states[c.id].due) : 0;
   const queue = () => cards().filter(c=>due(c)<=Date.now()).sort((a,b)=>Number(!!b.retry)-Number(!!a.retry)||(due(a)||Infinity)-(due(b)||Infinity));
@@ -17,7 +17,7 @@ const Review = (() => {
   const button = (label,action,cls="quiet") => {
     const b = el("button",cls,label);
     b.type = "button";
-    b.onclick = () => {if (!saving) action();};
+    b.onclick = () => {if (!saving || background) action();};
     return b;
   };
   function rich(text,cls) {
@@ -39,6 +39,7 @@ const Review = (() => {
       if (!Array.isArray(next.custom) || !next.states || !Array.isArray(next.scores)) throw Error();
       if (remote!==connected) {mode="due";quiz=null;active=null;revealed=false;}
       data=next; revision=file||null; remote=connected;
+      Learning.load(connected);
       $("review-storage").textContent=connected ? "Private synced deck" : "Saved in this browser";
       render();
     } catch {
@@ -47,27 +48,47 @@ const Review = (() => {
       $("review-error").textContent="Could not read the deck. Check your saved data before continuing.";
     }
   }
-  async function save(change) {
+  async function save(change,progressOnly=false) {
+    const scope=remote;
+    if(!progressOnly && background)await background;
+    if(scope!==remote)return false;
     if (!data || saving || BUSY) return false;
     saving=true;
-    const next=structuredClone(data);
+    let next=structuredClone(data),base=revision,release;
+    if(progressOnly)background=new Promise(resolve=>{release=resolve;});
+    const batch=Learning.batch();
     const msg=$("review-error");
     msg.textContent="Saving…";
     try {
+      // Rebase automatic field edits only. Other actions retain their original
+      // revision guard, including portfolio changes and card ratings.
+      if(progressOnly && remote){
+        if(!GH.hasToken())throw Error("Reconnect to your private deck.");
+        const fresh=await GH.getFile(path);
+        if(scope!==remote || (base && !fresh))throw Error("Refresh before saving.");
+        if(fresh && fresh.sha!==base?.sha){
+          const value=JSON.parse(fresh.text);
+          if(!Array.isArray(value.custom)||!value.states||!Array.isArray(value.scores))throw Error("Check your saved deck.");
+          next=value;base=fresh;
+        }
+      }
+      batch.apply(next);
       change(next);
       const text=JSON.stringify(next);
       if (remote) {
         if (!GH.hasToken()) throw Error("Reconnect to your private deck.");
-        const response=await GH.putFile(path,text,"Update review progress",revision);
+        const response=await GH.putFile(path,text,"Update review progress",base);
+        if(scope!==remote)return false;
         revision={text,sha:response?.content?.sha};
       } else localStorage.setItem(key,text);
       data=next;
+      batch.committed(remote);
       msg.textContent="";
       return true;
     } catch(e) {
       msg.textContent="Not saved. " + e.message + " Refresh before retrying if another device made changes.";
       return false;
-    } finally { saving=false; }
+    } finally { saving=false;if(release){background=false;release();} }
   }
   function delay(date) {
     const min=Math.max(1,Math.round((new Date(date)-Date.now())/60000));
@@ -231,5 +252,5 @@ const Review = (() => {
     if(!GH.hasToken()) load(null,false);
     setInterval(()=>{if(data && !saving && queue().length+" due"!==$("review-count").textContent)render();},15000);
   }
-  return {path,load,bind,save,snapshot:()=>({data,remote})};
+  return {path,load,bind,save,snapshot:()=>({data,remote,saving})};
 })();
