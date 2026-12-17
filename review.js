@@ -5,9 +5,9 @@ const Review = (() => {
   const scheduler = FSRS.fsrs({enable_fuzz:false});
   const empty = () => ({custom:[],states:{},scores:[]});
   let data, revision, remote, saving=false, mode="due", active, revealed=false, quiz, editId;
-  const cards = () => [...data.custom, ...studyCards.filter(c=>data.states[c.id]?.reps || c.week <= (STATE?.course.current_week || (STATE?.course.total ? 20 : 1)))];
-  const due = c => data.states[c.id]?.due ? Date.parse(data.states[c.id].due) : 0;
-  const queue = () => cards().filter(c=>due(c)<=Date.now()).sort((a,b)=>(due(a)||Infinity)-(due(b)||Infinity));
+  const cards = () => [...Academy.errorCards(data), ...data.custom, ...studyCards.filter(c=>data.states[c.id]?.reps || c.week <= (STATE?.course.current_week || (STATE?.course.total ? 20 : 1)))];
+  const due = c => c.retry ? 0 : data.states[c.id]?.due ? Date.parse(data.states[c.id].due) : 0;
+  const queue = () => cards().filter(c=>due(c)<=Date.now()).sort((a,b)=>Number(!!b.retry)-Number(!!a.retry)||(due(a)||Infinity)-(due(b)||Infinity));
   const el = (tag, cls, value) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -79,7 +79,9 @@ const Review = (() => {
       main.append(el("h3","","All caught up"),el("p","muted","Next review in "+delay(next)+"."));
       return;
     }
-    if (!list.includes(active)) {active=list[0];revealed=false;}
+    if (!list.some(item=>item.id===active?.id) || (!revealed && list[0].retry && !active?.retry)) {
+      active=list[0];revealed=false;
+    }
     const c=active;
     main.append(el("div","review-topic",c.topic + "  /  " + (c.week ? "Week "+c.week : "My cards")),
       rich(c.q,"question"));
@@ -99,7 +101,7 @@ const Review = (() => {
           next.ratings.push({date:Parser.isoDate(new Date()),grade:i+1,repeat:!!next.states[c.id]?.reps});
           next.ratings=next.ratings.slice(-4000);
           next.states[c.id]=scheduler.repeat(next.states[c.id]||FSRS.createEmptyCard(),new Date())[i+1].card;
-        })) {active=null;revealed=false;render();}
+        })) {if(i>=2 && c.id.startsWith("guide/"))Academy.flag(c.id.slice(6),false);active=null;revealed=false;render();}
       },"rating");
       b.append(el("small","",delay(result.due)));
       rates.append(b);
@@ -139,7 +141,7 @@ const Review = (() => {
     main.append(el("div","review-topic",c.topic+"  /  "+(index+1)+" of "+items.length),rich(c.q,"question"));
     if (!quiz.options) quiz.options=shuffle(c.choices);
     for(const choice of quiz.options) {
-      const b=button(choice,()=>{quiz.picked=choice;render();},"choice");
+      const b=button(choice,()=>{if(choice!==c.a)Academy.flag((c.id.startsWith("dsa-")?"dsa-":"week-")+String(c.week).padStart(2,"0"));quiz.picked=choice;render();},"choice");
       if (picked) {
         b.disabled=true;
         if(choice===c.a) b.classList.add("correct");
@@ -185,9 +187,11 @@ const Review = (() => {
     if(!data) return;
     const list=queue(),main=$("review-main");
     $("review-count").textContent=list.length+" due";
-    $("review-shortcut").textContent=list.length ? "Review "+list.length+" cards" : "Reviews complete";
+    $("review-shortcut").textContent=list.length ? list.length+" flashcards due" : "Reviews complete";
+    $("review-shortcut").append(el("strong","",list.length?"Review →":"Concepts →"));
     document.querySelectorAll("[data-review]").forEach(b=>b.setAttribute("aria-pressed",String(mode===b.dataset.review)));
     main.replaceChildren();
+    if(mode==="concepts")Academy.concepts(main);
     if(mode==="due") schedule(main,list);
     if(mode==="quiz") drawQuiz(main);
     if(mode==="library") library(main);
@@ -195,9 +199,10 @@ const Review = (() => {
   function bind() {
     const tab=document.querySelector('[data-tab="review"]');
     tab.addEventListener("click",render);
-    $("review-shortcut").onclick=()=>{mode="due";tab.click();};
+    $("review-shortcut").onclick=()=>{mode=data&&queue().length?"due":"concepts";tab.click();};
     document.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{
       if(saving) return;
+      $("card-new").closest("details").open=false;
       mode=b.dataset.review;
       if(mode==="quiz" && quiz?.index===quiz?.items?.length) quiz=null;
       render();

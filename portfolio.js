@@ -67,7 +67,7 @@ const Portfolio = (() => {
     evidence:"The README shows results, limitations and a working example.",
     explain:"I can explain a tradeoff and a failure in an interview."
   };
-  let selected=projects[0],dirty=false,pending=false;
+  let selected=null,dirty=false,pending=false;
   const state=p=>Review.snapshot().data.portfolio?.[p.id]||{};
   function score(p,values){
     const checks=Object.entries({...p.tasks,...release});
@@ -86,21 +86,26 @@ const Portfolio = (() => {
     return n;
   }
   function render(){
-    const body=$("progress-body");body.className="skill-layout portfolio";
+    const body=$("progress-body");body.className="portfolio";
     const list=el("div","project-list"),detail=el("section","project-detail");
     const count=projects.filter(p=>!score(p,state(p).ticks||{}).next).length;
     list.append(el("p","fine",count+" of "+projects.length+" checklists complete"));
-    for(const p of projects){
+    let activeRow;
+    for(const p of [...projects].sort((a,b)=>parseInt(a.weeks)-parseInt(b.weeks))){
       const scorecard=score(p,state(p).ticks||{});
       const b=el("button","project-pick",p.name);
       b.dataset.project=p.id;
       b.setAttribute("aria-pressed",String(p===selected));
+      const name=el("span","",p.name);
+      name.append(el("small","","Week "+p.weeks));
+      b.replaceChildren(Academy.tile({"00-analytics":0,"01-tabular-ml":2,"02a-image-classifier":3,"02b-transformer-finetune":3,"03-dl-serving":6,"04-data-pipeline":6,"05-capstone":1}[p.id]),name);
       b.append(el("small","",scorecard.done+" / "+scorecard.total));
-      const bar=el("progress");bar.max=scorecard.total;bar.value=scorecard.done;bar.setAttribute("aria-label",p.name);
-      b.append(bar);
-      b.onclick=()=>{if(canLeave()){selected=p;render();if(innerWidth<721)document.querySelector(".project-detail").scrollIntoView();}};
+      if(selected===p)activeRow=b;
+      b.onclick=()=>{if(canLeave()){selected=selected===p?null:p;render();if(selected)document.querySelector(".project-pick[aria-pressed=true]").scrollIntoView({block:"start"});}};
       list.append(b);
     }
+    body.replaceChildren(list);
+    if(!selected)return;
     const p=selected, current=state(p);
     const top=el("div","project-top");
     top.append(el("span","eyeline",(p.weeks.length===1?"Week ":"Weeks ")+p.weeks));
@@ -162,7 +167,7 @@ const Portfolio = (() => {
       else msg.textContent=$("review-error").textContent||"Busy. Save again in a moment.";
     };
     detail.append(form,el("p","fine","Readiness is the share of checked items. You assess each item. Saving leaves your project files unchanged."));
-    update();body.replaceChildren(list,detail);
+    update();activeRow.after(detail);
   }
   return {render,canLeave,hasDraft:()=>dirty||pending};
 })();

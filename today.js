@@ -90,9 +90,16 @@ const Today = (() => {
     const edit = document.createElement("button");
     edit.className = "block-title";
     edit.title = "Edit or reschedule";
-    edit.textContent = t.title;
+    const topic=topicAtlas[Focus.resolve(t)];
+    const generated=Academy.match(t);
+    edit.textContent = t.title.toLowerCase().startsWith("python muscle memory: comprehensions, generators, decorators, dataclasses") ? "Python muscle memory" : generated && !["week-12","week-13","week-16","week-17","week-18"].includes(generated) ? topic.title : t.title;
+    if(topic){
+      const tile=Academy.tile(topic.icon,t.done);
+      if(!future){tile.title=t.done?"Undo completion":"Mark task done";tile.append(item.querySelector("input"));}
+      item.append(tile);
+    }
     const meta = document.createElement("small");
-    meta.textContent = [future ? fmt(t.date) : t.date < date ? "From " + fmt(t.date) : "", duration(t.minutes)].filter(Boolean).join(" · ");
+    meta.textContent = [topic?.track,future ? fmt(t.date) : t.date < date ? "From " + fmt(t.date) : "", duration(t.minutes)].filter(Boolean).join(" · ");
     if(t.fixed)meta.textContent+=" · Pinned";
     if(t.deferredFrom)meta.textContent+=" · Moved from "+fmt(t.deferredFrom);
     edit.append(meta);
@@ -101,16 +108,13 @@ const Today = (() => {
     if (!t.done && !future) {
       const start = document.createElement("button");
       start.className = "quiet run";
-      start.textContent = running ? "View timer" : "Start";
+      start.textContent = running ? "View timer" : "Start lesson →";
+      start.setAttribute("aria-label",start.textContent+" "+t.title);
       start.disabled = !!TIMER && !running;
       start.onclick = () => {
         if (!TIMER) startTimer(t);
         $("open-study").click();
       };
-      if (typeof Notebooks!=="undefined" && Practice.local) {
-        const id=running && TIMER.book || Focus.resolve(t);
-        if(id)item.append(Notebooks.control(id,"Open in VS Code"));
-      }
       item.append(start);
     }
     const more = document.createElement("button");
@@ -119,6 +123,7 @@ const Today = (() => {
     more.textContent = "•••";
     more.onclick = () => open(t);
     item.append(more);
+    if(topic && !future && !t.done){edit.title="Read lesson";edit.onclick=()=>Academy.open(topic.id,"dashboard");}
     return item;
   }
 

@@ -1,0 +1,169 @@
+/* Four primary destinations. The timer and exercise bank open inside a lesson. */
+[hidden]{display:none!important}
+:root{--accent:#ff7046}
+body{max-width:916px}
+main>.tab:not(#tab-study){max-width:916px;margin:0 auto}
+#timer-bar{cursor:pointer}
+nav#tabs button{white-space:nowrap;min-width:0}
+nav#tabs button.active{background:var(--accent-soft)}
+#tab-dashboard .overview,#due,#progress-source,#review-storage{display:none}
+#tab-dashboard .cover{border-radius:18px;padding:29px 35px}
+#tab-dashboard .cover h2{font-size:58px;font-weight:840;letter-spacing:-.05em;line-height:1.14;margin:4px 0}
+#issue,.topic-kicker{color:var(--accent);font-size:12px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+#issue{color:#ff774e}
+#planner{border:0;margin-top:27px}
+.plan-head{margin-bottom:14px}
+#queue-title{flex:1;font-size:24px}
+#plan-count{color:var(--muted);font-size:14px}
+#plan-progress{width:96px;border-radius:6px;margin:0;height:5px}
+#tasks{padding:0;margin:0;list-style:none}
+#tasks .block,.topic-row{display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--border);padding:17px}
+#tasks .block:first-child{box-shadow:none;background:color-mix(in srgb,var(--accent) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--bg));border-radius:15px;padding:20px 17px}
+.topic-tile{color:var(--ink);background:color-mix(in srgb,currentColor 11%,transparent);flex:none;border-radius:12px;width:44px;height:44px;display:grid;place-items:center}
+.theme-light .topic-tile{color:color-mix(in srgb,var(--ink) 60%,#222)}
+.topic-tile svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#tasks .block-title,.topic-name{font-size:18px;font-weight:720;line-height:1.35;flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--text);padding:0;overflow-wrap:anywhere;cursor:pointer}
+#tasks .block:first-child .block-title{font-size:21px}
+#tasks .block-title small,.topic-name small,.project-pick span small{display:block;color:var(--muted);font-weight:500;font-size:14px;margin-top:4px}
+#tasks .run{font-size:15px}
+#tasks .block:first-child .run:enabled,.topic-file{border-radius:10px;background:var(--accent);color:var(--btnfg);padding:12px 17px;font-size:15px;font-weight:800;text-decoration:none}
+#tasks .more{min-width:26px;padding:0}
+#planner .block input{width:19px;height:19px;order:3;cursor:pointer}
+#planner .block .more{order:4}
+#planner .block input:checked::after{margin:0 auto}
+#planner summary,.session-options summary,.topic-more summary{cursor:pointer;padding:16px 0;color:var(--muted);font-weight:650;font-size:15px}
+#completed{border-bottom:1px solid var(--border)}
+#planner .day-links{margin:18px 0 0}
+#review-shortcut{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border-radius:13px;font-size:16px;color:var(--text);padding:18px 20px}
+#review-shortcut:before{content:"▣";color:var(--accent)}
+#review-shortcut strong{margin-left:auto;color:var(--accent)}
+#day-options .day-capacity{flex-wrap:wrap}
+#day-options .day-links{margin:0}
+#catalog .page-title,#lesson .page-title,.review-head h2,.progress-head h2{font-size:44px;letter-spacing:-.045em;font-weight:830;line-height:1.15;color:var(--text);margin:7px 0 12px}
+.catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catalog-head select{max-width:185px;flex:none;padding:9px 10px;font-size:14px}
+.topic-week,.topic-more{border-bottom:1px solid var(--border);min-width:0}
+.topic-week>summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer;font-size:19px;font-weight:750;padding:20px 4px;line-height:1.35}
+.topic-week>summary::-webkit-details-marker{display:none}
+.topic-week>summary small{color:var(--accent);font-size:14px;flex:none}
+.topic-week>summary b{margin-left:auto;font-size:22px}
+.topic-week[open]>summary b{transform:rotate(90deg)}
+.topic-week[open]>summary{border-bottom:1px solid var(--border)}
+.topic-week>.topic-row{padding-block:12px}
+.topic-row .notebook-open{max-width:32%;text-align:right}
+.topic-row .nb-result{display:none}
+.topic-row .quiet{font-size:15px}
+.topic-name:hover{color:var(--accent)}
+.topic-more{padding:0 6px}
+.topic-more[open]{padding-bottom:14px}
+.topic-more button{margin-right:12px}
+.weekly-task{display:flex;align-items:flex-start;gap:10px;font-size:15px;margin-top:12px;cursor:pointer}
+.weekly-task input{flex:none;width:18px;height:18px;accent-color:var(--accent)}
+.topic-link{display:block;color:var(--accent);margin:10px 0;overflow-wrap:anywhere;text-decoration:none;font-size:15px;font-weight:700}
+.topic-link:hover{text-decoration:underline}
+#lesson{max-width:720px;margin:auto}
+#lesson .topic-kicker{margin:15px 0 8px}
+#lesson .topic-link{border-block:1px solid var(--border);padding:16px 0;margin-top:18px}
+.lesson-text{font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+.lesson-text h3,.book-progress h3{margin:24px 0 12px;font-size:24px;letter-spacing:-.03em}
+.lesson-text pre{background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 Consolas,monospace;padding:17px;margin:16px 0;border-radius:12px}
+.lesson-text .focus-math{margin:16px 0;color:var(--accent)}
+.topic-file{display:inline-block;margin:16px 0}
+.lesson-actions{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0 12px}
+#tab-study.focused>h2,#tab-study.focused>.row{display:none}
+#book-action .topic-file{margin:6px 0;background:none;color:var(--accent);padding:0}
+#book-select{margin:0 0 6px}
+.review-modes,#progress-tools{display:flex;gap:22px;border-bottom:1px solid var(--border);margin:10px 0 24px;padding:0;background:none}
+.review-modes button,#progress-tools button{border:0;background:none;border-radius:0;color:var(--muted);font-size:16px;padding:10px 0 12px}
+.review-modes button[aria-pressed=true],#progress-tools button[aria-pressed=true]{color:var(--accent);border-bottom:2px solid currentColor;background:none}
+.card-options{position:relative;margin-left:auto}
+.card-options summary{cursor:pointer;list-style:none;padding:10px}
+.card-options[open]{display:flex;flex-wrap:wrap;gap:5px}
+#review-main:has(.topic-more){text-align:left;background:none;border:none;padding:0}
+#review-main .topic-more summary{color:var(--text);font-size:18px}
+#review-main .topic-more p{margin-bottom:10px}
+.time-chart{background:var(--card);padding:28px;border-radius:18px;margin:20px 0}
+.time-chart h3{font-size:35px;margin:6px 0}
+.time-chart small,.time-bars span{font-size:14px;color:var(--muted);font-weight:600}
+.time-bars{display:flex;align-items:end;gap:3%;height:198px}
+.time-bars div{display:grid;justify-items:center;gap:7px;flex:1}
+.time-bars i{display:block;width:75%;max-width:54px;background:var(--track);border-radius:6px 6px 2px 2px}
+.time-bars i:not([style="height: 4px;"]){background:color-mix(in srgb,var(--accent) 65%,var(--bg))}
+.time-bars .present i{background:var(--accent)!important}
+.simple-stats strong{margin-left:auto;font-size:21px}
+.portfolio .project-pick{display:flex;align-items:center;gap:15px}
+.project-pick>span:nth-child(2){flex:1;font-size:18px;font-weight:700}
+.project-detail{padding:16px 4px}
+.project-detail .project-top{flex-wrap:wrap}
+#saved-checks{margin-top:12px}
+@media(min-width:761px){
+  nav#tabs{gap:4px}
+  nav#tabs button{padding-inline:13px;font-weight:700}
+  body:not(:has(.app-toolbar)) header{padding-bottom:24px}
+  body:not(:has(.app-toolbar)) header h1{font-size:26px}
+}
+@media(max-width:760px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #tab-dashboard .cover{padding:20px;background-size:auto,87% auto;background-position:center,255% 54%;border-radius:14px}
+  #tab-dashboard .cover h2{font-size:44px}
+  #plan-date{font-size:14px}
+  #planner{margin-top:20px}
+  #queue-title{font-size:22px}
+  #plan-progress{display:none}
+  #tasks .block,#tasks .block:first-child{display:grid;grid-template-columns:38px minmax(0,1fr) 20px 28px;gap:9px;padding:14px 5px;align-items:center}
+  #tasks .block:first-child{padding:14px 12px}
+  #tasks .block .topic-tile{grid-column:1;grid-row:1}
+  #tasks .block input{grid-column:3;grid-row:1;margin:0}
+  #tasks .block .more{grid-column:4;grid-row:1;margin:0}
+  #tasks .block-title{grid-column:2;grid-row:1}
+  #tasks .block .run{grid-column:2/-1;grid-row:2;justify-self:start;min-height:28px;padding:0}
+  #tasks .block:first-child .run:enabled{grid-column:1/-1;width:100%;padding:10px}
+  #tasks .block-title,.topic-name,.project-pick>span:nth-child(2){font-size:16px}
+  #tasks .block:first-child .block-title{font-size:18px}
+  #tasks .block-title small,.topic-name small{font-size:13px}
+  .topic-tile{width:38px;height:38px}
+  .topic-tile svg{width:21px;height:21px}
+  .topic-row,.topic-week>.topic-row{gap:10px;padding:14px 5px}
+  .topic-week>summary{font-size:16px;gap:10px}
+  .topic-week>summary small{font-size:12px}
+  #catalog .page-title,#lesson .page-title,.review-head h2,.progress-head h2{font-size:33px}
+  .catalog-head select{max-width:132px}
+  .time-chart{padding:16px}
+  .time-chart small,.time-bars span{font-size:11px}
+  .time-bars{gap:1%}
+  #progress-tools,.review-modes{gap:14px}
+  #progress-tools button,.review-modes button{font-size:15px}
+  #review-shortcut{padding:15px 13px}
+  .block{gap:7px}
+}
+
+
+#planner .topic-tile{position:relative}
+#planner .block .topic-tile input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;margin:0}
+#planner .topic-tile:has(:focus-visible){outline:2px solid var(--accent)}
+#tasks .topic-tile:hover svg{visibility:hidden}
+#tasks .topic-tile:hover:before{content:"✓";position:absolute;color:var(--green);font-size:23px}
+#tasks .block:not(:first-child) .run{font-size:0;grid-column:3;grid-row:1;min-width:24px}
+#tasks .block:not(:first-child) .run:after{content:"›";font-size:25px}
+#tasks .block:not(:first-child) .run:disabled:after{content:""}
+#tasks .block:first-child .block-title{grid-column:2/4}
+#review-main:has(>.question){padding:32px 22px;background:var(--card);border-radius:16px;text-align:center}
+#review-main:has(.choice){text-align:left}
+#review-main .ratings{justify-content:center}
+#review-main .question{margin:18px auto 24px;font-size:clamp(22px,3vw,30px);max-width:640px}
+nav#tabs button svg{flex:none}
+@media(min-width:761px){
+  nav#tabs button{flex:none}
+  nav#tabs button.active{font-weight:800}
+}
+@media(min-width:761px) and (max-width:870px){
+  nav#tabs button{font-size:13px;padding-inline:7px}
+  nav#tabs button svg{display:none}
+}
+@media(max-width:760px){
+  nav#tabs{gap:0}
+  nav#tabs button{font-size:11.5px}
+  #tasks .block{grid-template-columns:38px minmax(0,1fr) 24px 24px}
+  #tasks .block .topic-tile input{grid-column:auto}
+  #tasks .block:first-child .run{grid-column:1/-1;width:100%}
+}

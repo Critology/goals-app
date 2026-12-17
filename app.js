@@ -152,9 +152,9 @@ async function deleteSubject(name) {
 
 // ===== Tabs =====
 function bindTabs() {
-  document.querySelectorAll("#tabs button").forEach(btn => {
+  document.querySelectorAll("button[data-tab]").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("button[data-tab]").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       btn.classList.add("active");
       $("tab-" + btn.dataset.tab).classList.add("active");
@@ -323,6 +323,7 @@ function renderStudy() {
 // ===== Course tab =====
 function renderCourse() {
   Learn.sync(STATE.course.current_week);
+  Academy.catalog();
   const c = STATE.course;
   $("c-donut").innerHTML = Chart.donut(c.total ? c.done / c.total * 100 : 0, 84);
   $("c-tasks").textContent = c.done + "/" + c.total;
@@ -460,6 +461,7 @@ function bindSettings() {
 // ===== Render everything =====
 function renderAll() {
   if (!STATE) return;
+  $("guest-start")?.remove();
   renderDashboard();
   Today.render();
   renderStudy();
@@ -487,10 +489,11 @@ function bindTheme() {
 try { TIMER = JSON.parse(localStorage.getItem("timer")); } catch (e) { TIMER = null; }
 bindTheme();
 bindTabs();
-$("open-study").addEventListener("click", () => document.querySelector('#tabs [data-tab="study"]').click());
+$("open-study").addEventListener("click", () => document.querySelector('[data-tab="study"]').click());
 Today.bind();
 Review.bind();
 Progress.bind();
+Academy.bind();
 Learn.bind();
 if(["#career","#portfolio","#progress"].includes(location.hash)) document.querySelector('[data-tab="progress"]').click();
 if(location.hash==="#review") document.querySelector('[data-tab="review"]').click();

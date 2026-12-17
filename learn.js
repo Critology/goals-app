@@ -35,6 +35,7 @@ const Learn = (() => {
     return progress;
   }
   function go(i) {
+    Academy.chapter();
     index = i;
     saved.week = i;
     draw();
@@ -119,6 +120,7 @@ const Learn = (() => {
       for(const choice of choices){
         const b=button(choice,()=>{
           const correct=choice===item.options[0];
+          if(!correct)Academy.flag((mode==="dsa"?"dsa-":"week-")+String(index+1).padStart(2,"0"));
           if(correct)score++;
           for(const opt of quiz.querySelectorAll("button")){
             opt.disabled=true;
@@ -244,7 +246,7 @@ const Learn = (() => {
         if(typeof Practice!=="undefined"&&Practice.local)
           main.append(button("Open SQL refresher",()=>openPractice(n,"sql"),"reader-choice reader-track"));
       }
-      side.append(node("h3","","Can you explain it?"),node("p","",w.tasks[2]),node("p","reader-hint","Repeat on a different example after 48 hours. Record your evidence in Progress → Skills."));
+      side.append(node("h3","","Can you explain it?"),node("p","",w.tasks[2]),node("p","reader-hint","Repeat on a different example after 48 hours. Review the concept in Repetition."));
       if(typeof Practice!=="undefined"&&Practice.local){
         side.append(button("Open week "+n+" practice",()=>openPractice(n),"reader-mark"));
       }

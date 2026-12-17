@@ -828,6 +828,41 @@ const practiceReading = [
         "url": ""
       }
     ]
+  },
+  {
+    "id": "lab-broadcasting",
+    "title": "NumPy broadcasting",
+    "idea": "Predict the output before running this example.",
+    "example": "row, offsets = [5, 9], [2, 4]\nprint([v-m for v,m in zip(row,offsets)])",
+    "exercises": []
+  },
+  {
+    "id": "lab-trees",
+    "title": "Decision trees",
+    "idea": "Predict the output before running this example.",
+    "example": "for p in (0, 0.25, 0.5, 1):\n    print(p, 2*p*(1-p))",
+    "exercises": []
+  },
+  {
+    "id": "lab-training-loop",
+    "title": "PyTorch training loop",
+    "idea": "Predict the output before running this example.",
+    "example": "weight, gradient, rate = 3, 2, 0.1\nprint(weight - rate*gradient)",
+    "exercises": []
+  },
+  {
+    "id": "lab-recurrence",
+    "title": "Recurrent networks",
+    "idea": "Predict the output before running this example.",
+    "example": "h = 0\nfor x in [8, 0, 0]:\n    h = 0.5*h+x\n    print(h)",
+    "exercises": []
+  },
+  {
+    "id": "lab-transformer",
+    "title": "Transformer blocks",
+    "idea": "Predict the output before running this example.",
+    "example": "x, delta = [1, 2], [-1, 4]\nprint([a+b for a,b in zip(x,delta)])",
+    "exercises": []
   }
 ];
 const problemLinks = {
@@ -1923,6 +1958,76 @@ const guidedReading = {
     "predict": "improvement(100, 120)",
     "expected": "(-20, -20)",
     "formula": "\\text{reduction}=\\frac{t_{\\text{before}}-t_{\\text{after}}}{t_{\\text{before}}}\\times100\\%"
+  },
+  "lab-broadcasting": {
+    "title": "Broadcast a baseline",
+    "theory": "Broadcasting lines up trailing axes. Two sizes are compatible if they match or one is 1. Subtracting a feature mean vector from a matrix repeats the same offsets across rows without creating an explicit repeated matrix.",
+    "trace": "Subtract [1, 2] from both rows. The first becomes [2, 2] and the second becomes [4, 4].",
+    "prompt": "Subtract a vector from each row. Reject mismatched widths with None instead of silently truncating.",
+    "setup": "def center(rows, offsets):\n    return ...",
+    "solution": "def center(rows, offsets):\n    if any(len(r) != len(offsets) for r in rows):\n        return None\n    return [[v-m for v,m in zip(r,offsets)] for r in rows]",
+    "question": "How does a column of row means differ?",
+    "explanation": "A column has a singleton feature axis. Each row receives its own offset across all features.",
+    "example": "center([[3, 4], [5, 6]], [1, 2])  →  [[2, 2], [4, 4]]",
+    "predict": "center([[1]], [1, 2])",
+    "expected": "None",
+    "formula": "Y_{ij}=X_{ij}-m_j"
+  },
+  "lab-trees": {
+    "title": "Score a decision tree split",
+    "theory": "Gini impurity is the chance that two independent labels sampled from one node disagree. A split helps when it makes its children more homogeneous. Weight the child impurities by how many examples reach them.",
+    "trace": "The parent has equal class shares and impurity 0.5. Both children contain only one class. The reduction is 0.5.",
+    "prompt": "Given two nonempty lists of binary labels, return parent impurity minus weighted child impurity, rounded to four decimals.",
+    "setup": "def gain(left, right):\n    return ...",
+    "solution": "def gain(left, right):\n    def impurity(labels):\n        p = sum(labels)/len(labels)\n        return 2*p*(1-p)\n    both = left+right\n    children = sum(len(a)*impurity(a) for a in (left,right))\n    return round(impurity(both)-children/len(both),4)",
+    "question": "Why weight by size?",
+    "explanation": "An isolated pure example can look impressive while leaving the majority almost unchanged. Weighting reflects the expected impurity of a random training row.",
+    "example": "gain([1, 1], [0, 0])  →  0.5",
+    "predict": "gain([1], [0, 1, 0])",
+    "expected": "0.1667",
+    "formula": "G=1-\\sum_c p_c^2,\\quad \\Delta G=G_P-\\sum_j\\frac{n_j}{n_P}G_j"
+  },
+  "lab-training-loop": {
+    "title": "Trace optimizer steps",
+    "theory": "Each backward pass adds to the gradient buffer. In a typical PyTorch loop, zero_grad clears previous gradients, backward computes new gradients and step updates the parameters. Intentional accumulation averages several small batches before stepping.",
+    "trace": "Average the first two gradients to obtain 3. A step size of 0.5 reduces 10 to 8.5. The remaining gradient of 1 reduces it to 8.",
+    "prompt": "Model a scalar optimizer. Update the weight once per group of k positive-size batches using their mean gradient. Include a short final group. Return the updated weights.",
+    "setup": "def updates(w, grads, k, rate):\n    return ...",
+    "solution": "def updates(w, grads, k, rate):\n    out = []\n    for i in range(0,len(grads),k):\n        group = grads[i:i+k]\n        w -= rate*sum(group)/len(group)\n        out.append(w)\n    return out",
+    "question": "Why divide the last group by its actual size?",
+    "explanation": "Using the full group size would shrink the last update. For unequal batch sizes, weight by the number of examples.",
+    "example": "updates(10, [2, 4, 1], 2, 0.5)  →  [8.5, 8]",
+    "predict": "updates(1, [-2, 2], 1, 0.5)",
+    "expected": "[2, 1]",
+    "formula": "w_{t+1}=w_t-\\eta\\frac{1}{k}\\sum_{i=1}^{k}g_i"
+  },
+  "lab-recurrence": {
+    "title": "Trace a recurrent state",
+    "theory": "A recurrent network passes a hidden state from one step to the next. The same weights operate at every position. In this scalar example, each step multiplies the old state by a decay factor before adding the current input.",
+    "trace": "Start at zero. The first value gives 4. With zero input at the next step it decays to 2. Finally the last input adds 1 to the remaining 1.",
+    "prompt": "Starting at zero, update the state as decay times the prior state plus the new input. Return every state.",
+    "setup": "def states(xs, decay):\n    return ...",
+    "solution": "def states(xs, decay):\n    out, h = [], 0\n    for x in xs:\n        h = decay*h+x\n        out.append(h)\n    return out",
+    "question": "What changes at a decay of one?",
+    "explanation": "This linear recurrence becomes a cumulative sum. Earlier inputs retain their full contribution.",
+    "example": "states([4, 0, 1], 0.5)  →  [4, 2, 2]",
+    "predict": "states([2, 1, 3], 0)",
+    "expected": "[2, 1, 3]",
+    "formula": "h_t=\\lambda h_{t-1}+x_t,\\quad h_0=0"
+  },
+  "lab-transformer": {
+    "title": "Trace a residual connection",
+    "theory": "A Transformer block uses a skip path around its attention and feed-forward sublayers. The sublayer must return a tensor with the same shape as its input to add the two directly. This small example isolates the residual addition.",
+    "trace": "The first token adds [0, 1] to [2, 3]. The second adds [1, 0] to [1, 2]. The sequence length stays fixed.",
+    "prompt": "Add each token vector to its corresponding update. Return None if either the token counts or matching widths differ.",
+    "setup": "def residual(tokens, delta):\n    return ...",
+    "solution": "def residual(tokens, delta):\n    if len(tokens) != len(delta):\n        return None\n    out = []\n    for x,d in zip(tokens,delta):\n        if len(x) != len(d):\n            return None\n        out.append([a+b for a,b in zip(x,d)])\n    return out",
+    "question": "What if the sublayer returns only zeros?",
+    "explanation": "This addition preserves the input exactly. Any separate normalization step still has its own effect.",
+    "example": "residual([[2, 3], [1, 2]], [[0, 1], [1, 0]])  →  [[2, 4], [2, 2]]",
+    "predict": "residual([[1, 2]], [[1]])",
+    "expected": "None",
+    "formula": "Y=X+F(X)"
   }
 };
 const chapterMath = [
@@ -2111,4 +2216,994 @@ const inlineMath = {
   "12 − 3 = 9": "12-3=9",
   "Gain ≥ 2 points": "\\text{Gain}\\ge 2\\text{ points}",
   "p95 ≤ 250 ms": "p_{95}\\le250\\,\\mathrm{ms}"
+};
+const topicAtlas = {
+  "comprehensions": {
+    "id": "comprehensions",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Comprehensions",
+    "resource": {
+      "author": "Python",
+      "label": "Comprehensions",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
+      "type": "Read"
+    }
+  },
+  "generators": {
+    "id": "generators",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Generators",
+    "resource": {
+      "author": "Python",
+      "label": "Generators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#generators",
+      "type": "Read"
+    }
+  },
+  "decorators": {
+    "id": "decorators",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Decorators",
+    "resource": {
+      "author": "Python",
+      "label": "Decorators",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator",
+      "type": "Read"
+    }
+  },
+  "dataclasses": {
+    "id": "dataclasses",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Dataclasses",
+    "resource": {
+      "author": "Python",
+      "label": "Dataclasses",
+      "url": "https://docs.python.org/3/library/dataclasses.html",
+      "type": "Read"
+    }
+  },
+  "python-muscle-memory": {
+    "id": "python-muscle-memory",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Python muscle memory",
+    "resource": {
+      "author": "Python",
+      "label": "Python muscle memory",
+      "url": "https://docs.python.org/3/tutorial/",
+      "type": "Read"
+    }
+  },
+  "week-01": {
+    "id": "week-01",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "CSV validation",
+    "resource": {
+      "type": "Watch",
+      "author": "Harvard CS50P",
+      "label": "Functions and variables · follow the first function call",
+      "url": "https://cs50.harvard.edu/python/weeks/0/"
+    }
+  },
+  "dsa-01": {
+    "id": "dsa-01",
+    "week": 1,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Hash maps & sets",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 4",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-02": {
+    "id": "week-02",
+    "week": 2,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Joining tables",
+    "resource": {
+      "type": "Read",
+      "author": "pandas",
+      "label": "Concatenate versus merge · follow the air quality example",
+      "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/08_combine_dataframes.html"
+    }
+  },
+  "dsa-02": {
+    "id": "dsa-02",
+    "week": 2,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Prefix products & grids",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 9",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-03": {
+    "id": "week-03",
+    "week": 3,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Revenue and conversion",
+    "resource": {
+      "type": "Read",
+      "author": "Amplitude",
+      "label": "Retention calculation · compare denominators",
+      "url": "https://www.amplitude.com/docs/analytics/charts/retention-analysis/retention-analysis-calculation"
+    }
+  },
+  "dsa-03": {
+    "id": "dsa-03",
+    "week": 3,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Two pointers",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 8",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-04": {
+    "id": "week-04",
+    "week": 4,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Dense layers",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "What is a neural network? · trace one digit",
+      "url": "https://www.3blue1brown.com/lessons/neural-networks/"
+    }
+  },
+  "dsa-04": {
+    "id": "dsa-04",
+    "week": 4,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Sliding windows",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 8",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-05": {
+    "id": "week-05",
+    "week": 5,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Logistic regression",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "Backpropagation · follow one weight",
+      "url": "https://www.3blue1brown.com/lessons/backpropagation/"
+    }
+  },
+  "dsa-05": {
+    "id": "dsa-05",
+    "week": 5,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Stacks & queues",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 4",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-06": {
+    "id": "week-06",
+    "week": 6,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Validation splits",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Splitting datasets · training, validation and test",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"
+    }
+  },
+  "dsa-06": {
+    "id": "dsa-06",
+    "week": 6,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Monotonic stacks & list links",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 8",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-07": {
+    "id": "week-07",
+    "week": 7,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Gradient boosting",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Gradient boosted trees · work through the residuals",
+      "url": "https://developers.google.com/machine-learning/decision-forests/intro-to-gbdt"
+    }
+  },
+  "dsa-07": {
+    "id": "dsa-07",
+    "week": 7,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Linked lists & cycles",
+    "resource": {
+      "author": "CP Algorithms",
+      "label": "Cycle detection",
+      "url": "https://cp-algorithms.com/others/tortoise_and_hare.html",
+      "type": "Read"
+    }
+  },
+  "week-08": {
+    "id": "week-08",
+    "week": 8,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Decision thresholds",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Precision and recall · interpret a confusion matrix",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    }
+  },
+  "dsa-08": {
+    "id": "dsa-08",
+    "week": 8,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Binary search",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 3",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-09": {
+    "id": "week-09",
+    "week": 9,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Sequential experiments",
+    "resource": {
+      "type": "Read",
+      "author": "Experimentation Platform",
+      "label": "A/B testing intuition busters · pick one surprising case",
+      "url": "https://exp-platform.com/abtestingintuitionbusters/"
+    }
+  },
+  "dsa-09": {
+    "id": "dsa-09",
+    "week": 9,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Search on answers & recursion",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 3",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-10": {
+    "id": "week-10",
+    "week": 10,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Causal attention",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "Attention · trace queries, keys and values",
+      "url": "https://www.3blue1brown.com/lessons/attention/"
+    }
+  },
+  "dsa-10": {
+    "id": "dsa-10",
+    "week": 10,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Tree traversals",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 14",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-11": {
+    "id": "week-11",
+    "week": 11,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Retrieval and ranking",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Collaborative filtering · inspect the feedback matrix",
+      "url": "https://developers.google.com/machine-learning/recommendation/collaborative/basics"
+    }
+  },
+  "dsa-11": {
+    "id": "dsa-11",
+    "week": 11,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "BSTs & tree reconstruction",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 9",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-12": {
+    "id": "week-12",
+    "week": 12,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Diffusion",
+    "resource": {
+      "type": "Read",
+      "author": "Hugging Face",
+      "label": "Diffusion introduction · focus on the noise schedule",
+      "url": "https://huggingface.co/learn/computer-vision-course/en/unit5/generative-models/diffusion-models/introduction"
+    }
+  },
+  "dsa-12": {
+    "id": "dsa-12",
+    "week": 12,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Heaps & top K",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 4",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-13": {
+    "id": "week-13",
+    "week": 13,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Retrieval-augmented generation",
+    "resource": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Augmented language models · retrieval section",
+      "url": "https://fullstackdeeplearning.com/llm-bootcamp/spring-2023/augmented-language-models/"
+    }
+  },
+  "dsa-13": {
+    "id": "dsa-13",
+    "week": 13,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Scheduling & intervals",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 6",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-14": {
+    "id": "week-14",
+    "week": 14,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Safe retries",
+    "resource": {
+      "type": "Read",
+      "author": "Apache Airflow",
+      "label": "DAG runs and retries",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+    }
+  },
+  "dsa-14": {
+    "id": "dsa-14",
+    "week": 14,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Greedy decisions",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 6",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-15": {
+    "id": "week-15",
+    "week": 15,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Serving contracts",
+    "resource": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Deployment · batch versus real time",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-5-deployment/"
+    }
+  },
+  "dsa-15": {
+    "id": "dsa-15",
+    "week": 15,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Graph traversal",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 12",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-16": {
+    "id": "week-16",
+    "week": 16,
+    "track": "Projects",
+    "icon": 7,
+    "title": "Capstone baseline",
+    "resource": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "When to use ML · project selection",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-1-course-vision-and-when-to-use-ml/"
+    }
+  },
+  "dsa-16": {
+    "id": "dsa-16",
+    "week": 16,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Dependencies & paths",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 16",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-17": {
+    "id": "week-17",
+    "week": 17,
+    "track": "Projects",
+    "icon": 7,
+    "title": "Feature leakage",
+    "resource": {
+      "type": "Read",
+      "author": "scikit-learn",
+      "label": "Common pitfalls · leakage and inconsistent preprocessing",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    }
+  },
+  "dsa-17": {
+    "id": "dsa-17",
+    "week": 17,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Dynamic programming · states",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 7",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-18": {
+    "id": "week-18",
+    "week": 18,
+    "track": "Projects",
+    "icon": 7,
+    "title": "Rollback criteria",
+    "resource": {
+      "type": "Watch",
+      "author": "Full Stack Deep Learning",
+      "label": "Continual learning · when to update",
+      "url": "https://fullstackdeeplearning.com/course/2022/lecture-6-continual-learning/"
+    }
+  },
+  "dsa-18": {
+    "id": "dsa-18",
+    "week": 18,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Dynamic programming · transitions",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 7",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "week-19": {
+    "id": "week-19",
+    "week": 19,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Precision at k",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Candidate generation · the stages of a recommendation",
+      "url": "https://developers.google.com/machine-learning/recommendation/overview/candidate-generation"
+    }
+  },
+  "dsa-19": {
+    "id": "dsa-19",
+    "week": 19,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Timed mock · strings",
+    "resource": {
+      "author": "CP Algorithms",
+      "label": "Palindromes",
+      "url": "https://cp-algorithms.com/string/manacher.html",
+      "type": "Read"
+    }
+  },
+  "week-20": {
+    "id": "week-20",
+    "week": 20,
+    "track": "Projects",
+    "icon": 7,
+    "title": "Reproducible reporting",
+    "resource": {
+      "type": "Read",
+      "author": "Harvard Careers",
+      "label": "Interview preparation · rehearse one answer aloud",
+      "url": "https://careerservices.fas.harvard.edu/ai-interviews-and-offers/"
+    }
+  },
+  "dsa-20": {
+    "id": "dsa-20",
+    "week": 20,
+    "track": "Algorithms",
+    "icon": 4,
+    "title": "Final mock · sequences",
+    "resource": {
+      "author": "Competitive Programmer’s Handbook",
+      "label": "Chapter 7",
+      "url": "https://cses.fi/book/book.pdf",
+      "type": "Read"
+    }
+  },
+  "lab-linear-algebra": {
+    "id": "lab-linear-algebra",
+    "week": 4,
+    "track": "Mathematics",
+    "icon": 1,
+    "title": "Vector projections",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "Linear transformations · follow the basis vectors",
+      "url": "https://www.3blue1brown.com/lessons/linear-transformations"
+    }
+  },
+  "lab-calculus": {
+    "id": "lab-calculus",
+    "week": 5,
+    "track": "Mathematics",
+    "icon": 1,
+    "title": "The chain rule",
+    "resource": {
+      "author": "3Blue1Brown",
+      "label": "The derivative",
+      "url": "https://www.3blue1brown.com/lessons/derivatives",
+      "type": "Watch"
+    }
+  },
+  "lab-probability-statistics": {
+    "id": "lab-probability-statistics",
+    "week": 3,
+    "track": "Mathematics",
+    "icon": 1,
+    "title": "Sampling error",
+    "resource": {
+      "type": "Read",
+      "author": "Brown University",
+      "label": "Seeing Theory · probability and distributions",
+      "url": "https://seeing-theory.brown.edu/"
+    }
+  },
+  "lab-dev-setup-tooling": {
+    "id": "lab-dev-setup-tooling",
+    "week": 1,
+    "track": "Python",
+    "icon": 5,
+    "title": "Virtual environments",
+    "resource": {
+      "author": "Python",
+      "label": "Virtual environments",
+      "url": "https://docs.python.org/3/tutorial/venv.html",
+      "type": "Read"
+    }
+  },
+  "lab-git": {
+    "id": "lab-git",
+    "week": 1,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Git snapshots",
+    "resource": {
+      "author": "Git",
+      "label": "Recording changes",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+      "type": "Read"
+    }
+  },
+  "lab-from-scratch": {
+    "id": "lab-from-scratch",
+    "week": 4,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Linear regression",
+    "resource": {
+      "author": "scikit-learn",
+      "label": "Linear models",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+      "type": "Read"
+    }
+  },
+  "lab-theory-metrics": {
+    "id": "lab-theory-metrics",
+    "week": 8,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Precision, recall and F1",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Precision and recall · interpret a confusion matrix",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    }
+  },
+  "lab-pipeline-mastery": {
+    "id": "lab-pipeline-mastery",
+    "week": 2,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Missing values",
+    "resource": {
+      "type": "Read",
+      "author": "scikit-learn",
+      "label": "Common pitfalls · leakage and inconsistent preprocessing",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    }
+  },
+  "lab-week-4-5-fundamentals": {
+    "id": "lab-week-4-5-fundamentals",
+    "week": 4,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "The ReLU activation",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "What is a neural network? · trace one digit",
+      "url": "https://www.3blue1brown.com/lessons/neural-networks/"
+    }
+  },
+  "lab-week-6-7-pytorch-cnns": {
+    "id": "lab-week-6-7-pytorch-cnns",
+    "week": 7,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Convolutional filters",
+    "resource": {
+      "type": "Read",
+      "author": "Stanford CS231n",
+      "label": "Convolutions · use the receptive field diagrams",
+      "url": "https://cs231n.github.io/convolutional-networks/"
+    }
+  },
+  "lab-week-9-11-sequences-transformers": {
+    "id": "lab-week-9-11-sequences-transformers",
+    "week": 10,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Masked softmax",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "Attention · trace queries, keys and values",
+      "url": "https://www.3blue1brown.com/lessons/attention/"
+    }
+  },
+  "lab-week-8-13-modern-dl": {
+    "id": "lab-week-8-13-modern-dl",
+    "week": 8,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Embeddings and similarity",
+    "resource": {
+      "type": "Read",
+      "author": "Google Research",
+      "label": "SimCLR · two views of the same image",
+      "url": "https://research.google/blog/advancing-self-supervised-and-semi-supervised-learning-with-simclr/"
+    }
+  },
+  "lab-week-6-8-regularization": {
+    "id": "lab-week-6-8-regularization",
+    "week": 6,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Regularization",
+    "resource": {
+      "author": "Dive into Deep Learning",
+      "label": "Dropout",
+      "url": "https://d2l.ai/chapter_multilayer-perceptrons/dropout.html",
+      "type": "Read"
+    }
+  },
+  "lab-sql": {
+    "id": "lab-sql",
+    "week": 19,
+    "track": "SQL",
+    "icon": 8,
+    "title": "Window functions",
+    "resource": {
+      "type": "Watch",
+      "author": "Harvard CS50 SQL",
+      "label": "Relating · keys and joins",
+      "url": "https://cs50.harvard.edu/sql/weeks/1/"
+    }
+  },
+  "lab-pipelines-orchestration": {
+    "id": "lab-pipelines-orchestration",
+    "week": 14,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Data partitions",
+    "resource": {
+      "type": "Read",
+      "author": "Apache Airflow",
+      "label": "DAG runs and retries",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+    }
+  },
+  "lab-spark": {
+    "id": "lab-spark",
+    "week": 14,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Spark and skew",
+    "resource": {
+      "type": "Read",
+      "author": "Apache Spark",
+      "label": "DataFrames · group and aggregate",
+      "url": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html"
+    }
+  },
+  "lab-docker-serving": {
+    "id": "lab-docker-serving",
+    "week": 15,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Docker and inference",
+    "resource": {
+      "author": "Docker",
+      "label": "Containers",
+      "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+      "type": "Read"
+    }
+  },
+  "lab-mlops-cloud": {
+    "id": "lab-mlops-cloud",
+    "week": 15,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "Model monitoring",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Monitoring pipelines · training and serving skew",
+      "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+    }
+  },
+  "lab-power-design": {
+    "id": "lab-power-design",
+    "week": 9,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Experiment design",
+    "resource": {
+      "type": "Read",
+      "author": "Experimentation Platform",
+      "label": "A/B testing intuition busters · pick one surprising case",
+      "url": "https://exp-platform.com/abtestingintuitionbusters/"
+    }
+  },
+  "lab-analysis-traps": {
+    "id": "lab-analysis-traps",
+    "week": 3,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Traffic mix",
+    "resource": {
+      "type": "Read",
+      "author": "Experimentation Platform",
+      "label": "A/B testing intuition busters · pick one surprising case",
+      "url": "https://exp-platform.com/abtestingintuitionbusters/"
+    }
+  },
+  "lab-causal": {
+    "id": "lab-causal",
+    "week": 9,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "Causal inference",
+    "resource": {
+      "author": "Brady Neal",
+      "label": "Causal inference",
+      "url": "https://www.bradyneal.com/causal-inference-course",
+      "type": "Watch"
+    }
+  },
+  "lab-forecasting": {
+    "id": "lab-forecasting",
+    "week": 10,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Seasonal forecasting",
+    "resource": {
+      "type": "Read",
+      "author": "scikit-learn",
+      "label": "TimeSeriesSplit · compare the expanding training windows",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html"
+    }
+  },
+  "lab-recommender-systems": {
+    "id": "lab-recommender-systems",
+    "week": 11,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Recommender systems",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Collaborative filtering · inspect the feedback matrix",
+      "url": "https://developers.google.com/machine-learning/recommendation/collaborative/basics"
+    }
+  },
+  "lab-ml-system-design": {
+    "id": "lab-ml-system-design",
+    "week": 16,
+    "track": "Engineering",
+    "icon": 6,
+    "title": "ML system design",
+    "resource": {
+      "type": "Read",
+      "author": "Google ML",
+      "label": "Rules of ML · inspect the first pipeline rules",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml"
+    }
+  },
+  "lab-whiteboard-derivations": {
+    "id": "lab-whiteboard-derivations",
+    "week": 5,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Backpropagation",
+    "resource": {
+      "type": "Watch",
+      "author": "3Blue1Brown",
+      "label": "The calculus of backpropagation · chain rule",
+      "url": "https://www.3blue1brown.com/lessons/backpropagation-calculus/"
+    }
+  },
+  "lab-behavioral-process": {
+    "id": "lab-behavioral-process",
+    "week": 20,
+    "track": "Projects",
+    "icon": 7,
+    "title": "Portfolio interviews",
+    "resource": {
+      "type": "Read",
+      "author": "UC Berkeley",
+      "label": "Interview preparation · build a practice routine",
+      "url": "https://career.berkeley.edu/prepare-for-success/interviewing/interview-preparation/"
+    }
+  },
+  "lab-broadcasting": {
+    "id": "lab-broadcasting",
+    "week": 2,
+    "track": "Data Science",
+    "icon": 0,
+    "title": "NumPy broadcasting",
+    "resource": {
+      "author": "NumPy",
+      "label": "Broadcasting",
+      "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+      "type": "Read"
+    }
+  },
+  "lab-trees": {
+    "id": "lab-trees",
+    "week": 6,
+    "track": "Classical ML",
+    "icon": 2,
+    "title": "Decision trees",
+    "resource": {
+      "author": "scikit-learn",
+      "label": "Decision trees",
+      "url": "https://scikit-learn.org/stable/modules/tree.html",
+      "type": "Read"
+    }
+  },
+  "lab-training-loop": {
+    "id": "lab-training-loop",
+    "week": 6,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "PyTorch training loop",
+    "resource": {
+      "author": "PyTorch",
+      "label": "Optimization",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+      "type": "Read"
+    }
+  },
+  "lab-recurrence": {
+    "id": "lab-recurrence",
+    "week": 9,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Recurrent networks",
+    "resource": {
+      "author": "Dive into Deep Learning",
+      "label": "RNNs",
+      "url": "https://d2l.ai/chapter_recurrent-neural-networks/rnn.html",
+      "type": "Read"
+    }
+  },
+  "lab-transformer": {
+    "id": "lab-transformer",
+    "week": 11,
+    "track": "Neural Networks",
+    "icon": 3,
+    "title": "Transformer blocks",
+    "resource": {
+      "author": "Dive into Deep Learning",
+      "label": "Transformers",
+      "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html",
+      "type": "Read"
+    }
+  }
 };

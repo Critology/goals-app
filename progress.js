@@ -4,7 +4,7 @@ const Progress = (() => {
   const {skills,calculate,sum,parse}=progressMath;
   const levels=["Unexplored","Learning","Practiced","Demonstrated","Interview-ready"];
   const kinds={theory:"Theory",practice:"Practice",project:"Project work"};
-  let selected=skills[0], span=8, view=location.hash==="#career"?"career":location.hash==="#portfolio"?"portfolio":"tree", dirty=false, busy=false;
+  let selected=skills[0], span=8, view=location.hash==="#portfolio"?"portfolio":"stats", dirty=false, busy=false;
   const today=()=>Parser.isoDate(new Date());
   const snapshot=()=>Review.snapshot();
   const sessions=()=>snapshot().remote ? (STATE?.sessions||[]) : (snapshot().data.localSessions||[]);
@@ -30,17 +30,11 @@ const Progress = (() => {
   function tabs(){
     const host=$("progress-tools");
     host.replaceChildren();
-    for(const [key,label] of [["tree","Skill tree"],["stats","Analytics"],["portfolio","Portfolio"],["career","Career"]]){
+    for(const [key,label] of [["stats","Analytics"],["portfolio","Portfolio"],["notebooks","Notebooks"]]){
       const btn=action(label,()=>{if(canLeave()){view=key;render();}});
       btn.setAttribute("aria-pressed",String(key===view));host.append(btn);
     }
-    if(view==="stats"){
-      const period=node("select");
-      period.setAttribute("aria-label","Time range");period.id="report-period";
-      for(const n of [4,8,12])period.add(new Option(n+" weeks",n,false,n===span));
-      period.onchange=()=>{span=Number(period.value);analytics();};
-      host.append(period);
-    }
+
   }
   function canLeave(){
     if(view==="portfolio"&&!Portfolio.canLeave())return false;
@@ -230,11 +224,13 @@ const Progress = (() => {
 
   function render(){
     const {data,remote}=snapshot();
-    if(!data){$("progress-body").textContent="Waiting for your review data.";return;}
-    $("progress-source").textContent=remote?"Private synced data":"This browser";
-    $("log-study").hidden=remote||view==="portfolio"||view==="career";
     tabs();
-    if(view==="tree")tree();else if(view==="stats")analytics();else if(view==="career")Career.render();else Portfolio.render();
+    $("log-study").hidden=remote||view!=="stats";
+    if($("saved-checks"))$("saved-checks").hidden=view!=="notebooks";
+    const body=$("progress-body");
+    if(view==="notebooks"){Academy.notebooks(body);return;}
+    if(!data){body.textContent="Waiting for your review data.";return;}
+    if(view==="stats")Academy.analytics(body,data,sessions());else Portfolio.render();
   }
   function bind(){
     const tab=document.querySelector('[data-tab="progress"]');

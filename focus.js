@@ -15,6 +15,8 @@ const Focus = (() => {
   function resolve(task) {
     if(!task?.id || task.id.startsWith("exercise/"))return "";
     if(books.some(b=>b.id===task.book))return task.book;
+    const linked=Academy.match(task);
+    if(linked)return linked;
     const text=task.title||"";
     if(matches(text,"python muscle memory"))return "python-muscle-memory";
     const python=pythonReading.filter(p=>matches(text,p.id==="dataclasses"?"dataclass":p.id.slice(0,-1)));
@@ -60,6 +62,7 @@ const Focus = (() => {
       const b=add(box,"button",value,"reader-choice");
       b.onclick=()=>{
         b.disabled=true;
+        if(value!==q.options[0])Academy.flag($("book-select").value);
         if(value!==q.options[0]){result.textContent="Try again. Check the example above.";return;}
         for(const button of box.querySelectorAll("button"))button.disabled=true;
         b.classList.add("correct");
@@ -185,6 +188,7 @@ const Focus = (() => {
     end.onclick=()=>{document.querySelector("main").scrollTop=0;window.scrollTo(0,0);};
     $("book-action").replaceChildren();
     if(local)$("book-action").append(Notebooks.control(id));
+    Academy.session(id);
   }
   function populate(select){
     for(const [name,items] of groups){
@@ -209,4 +213,3 @@ const Focus = (() => {
   }
   return {resolve,refresh,populate};
 })();
-
